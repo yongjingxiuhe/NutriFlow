@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>NutriFlow — ビタミン・ミネラル・菌 データベース＆毎日摂取管理</title>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>
 :root {
   --bg: #f4f7f6;
@@ -54,12 +55,12 @@ body {
   padding: 10px 16px;
 }
 .header-inner {
-  max-width: 1100px;
+  max-width: 1120px;
   margin: 0 auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 .brand {
   display: flex;
@@ -87,41 +88,80 @@ body {
   letter-spacing: -0.3px;
   color: var(--text);
   line-height: 1.1;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
-.brand-text span {
+.ver-pill {
+  font-size: 10px;
+  font-weight: 800;
+  background: var(--primary-light);
+  color: var(--primary);
+  padding: 1px 6px;
+  border-radius: 99px;
+}
+.brand-text span.sub {
   font-size: 11px;
   color: var(--text-muted);
   display: block;
 }
 .desktop-nav {
   display: none;
-  gap: 6px;
+  gap: 4px;
 }
 .desktop-nav button {
   border: none;
   background: transparent;
-  padding: 8px 14px;
+  padding: 8px 12px;
   border-radius: 10px;
   font-size: 13px;
   font-weight: 600;
   color: var(--text-sub);
   cursor: pointer;
   transition: all 0.15s;
+  position: relative;
 }
 .desktop-nav button:hover { background: var(--surface-alt); color: var(--text); }
 .desktop-nav button.active {
   background: var(--primary-light);
   color: var(--primary);
 }
+.nav-dot {
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--danger);
+  margin-left: 4px;
+  vertical-align: middle;
+}
 .header-actions {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
+}
+.sync-pill {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 8px;
+  border-radius: 99px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  color: var(--text-sub);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.sync-pill.connected {
+  background: var(--success-light);
+  border-color: #bbf7d0;
+  color: #15803d;
 }
 
 /* Container */
 .container {
-  max-width: 1100px;
+  max-width: 1120px;
   margin: 0 auto;
   padding: 16px;
 }
@@ -142,7 +182,7 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   border: 1px solid var(--border);
   background: var(--surface);
   color: var(--text);
@@ -153,17 +193,27 @@ body {
   cursor: pointer;
   transition: all 0.15s;
   white-space: nowrap;
+  text-decoration: none;
 }
 .btn:hover { background: var(--surface-alt); }
+.btn:disabled { opacity: 0.55; cursor: not-allowed; }
 .btn-primary {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
 }
 .btn-primary:hover { background: var(--primary-hover); }
+.btn-accent {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.btn-accent:hover { background: #0369a1; }
 .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+.btn-xs { padding: 3px 8px; font-size: 11px; border-radius: 6px; }
 .btn-danger { background: var(--danger-light); border-color: #fecaca; color: var(--danger); }
 .btn-danger:hover { background: #fecaca; }
+.btn-warn { background: var(--warn-light); border-color: #fde68a; color: #92400e; }
 .btn-ghost { border-color: transparent; background: transparent; color: var(--text-sub); }
 .btn-ghost:hover { background: var(--surface-alt); }
 
@@ -201,10 +251,11 @@ textarea { resize: vertical; min-height: 76px; }
 .b-bacteria { background: #dcfce7; color: #15803d; }
 .b-functional { background: #ede9fe; color: #6d28d9; }
 .b-cold { background: #e0f2fe; color: #0284c7; }
-.b-warn { background: var(--warn-light); color: var(--warn); }
+.b-warn { background: var(--warn-light); color: #b45309; }
 .b-danger { background: var(--danger-light); color: var(--danger); }
 .b-muted { background: #f1f5f9; color: #64748b; }
 .b-active { background: var(--primary-light); color: var(--primary); }
+.b-info { background: #e0f2fe; color: #0369a1; }
 
 /* Today Tab */
 .today-top {
@@ -238,7 +289,7 @@ textarea { resize: vertical; min-height: 76px; }
 .date-label {
   font-weight: 700;
   font-size: 14px;
-  min-width: 132px;
+  min-width: 136px;
   text-align: center;
 }
 .mode-pills {
@@ -248,6 +299,7 @@ textarea { resize: vertical; min-height: 76px; }
   border-radius: 11px;
   padding: 3px;
   gap: 3px;
+  flex-wrap: wrap;
 }
 .mode-pill {
   border: none;
@@ -287,6 +339,48 @@ textarea { resize: vertical; min-height: 76px; }
   background: #fff;
   border-radius: 99px;
   transition: width 0.3s ease;
+}
+
+/* Alert Banners on Today */
+.alert-banner {
+  border-radius: var(--radius);
+  padding: 12px 14px;
+  margin-bottom: 12px;
+  font-size: 12.5px;
+  border: 1px solid;
+}
+.alert-banner.low-stock {
+  background: #fffbeb;
+  border-color: #fde68a;
+  color: #92400e;
+}
+.alert-banner.ul-over {
+  background: #fef2f2;
+  border-color: #fecaca;
+  color: #991b1b;
+}
+.alert-banner-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 800;
+  margin-bottom: 6px;
+}
+.alert-chip-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.stock-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: #fff;
+  border: 1px solid #fcd34d;
+  border-radius: 8px;
+  padding: 4px 8px;
+  font-size: 11.5px;
+  color: var(--text);
 }
 
 /* Slot Card */
@@ -332,13 +426,18 @@ textarea { resize: vertical; min-height: 76px; }
   font-size: 12px;
   border-bottom: 1px solid #fde68a;
   display: flex;
-  align-items: center;
+  align-items: flex-start;
   gap: 6px;
 }
 .slot-alert.danger {
   background: var(--danger-light);
   color: #991b1b;
   border-bottom-color: #fecaca;
+}
+.slot-alert.info {
+  background: var(--accent-light);
+  color: #075985;
+  border-bottom-color: #bae6fd;
 }
 .subslot-divider {
   padding: 6px 14px;
@@ -494,6 +593,10 @@ textarea { resize: vertical; min-height: 76px; }
   border-color: var(--primary);
   transform: translateY(-1px);
 }
+.db-card.stock-low {
+  border-color: #f59e0b;
+  background: #fffdf5;
+}
 .db-card-head {
   display: flex;
   justify-content: space-between;
@@ -516,6 +619,26 @@ textarea { resize: vertical; min-height: 76px; }
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.stock-bar-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+}
+.stock-bar-bg {
+  flex: 1;
+  height: 6px;
+  background: #e2e8e6;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.stock-bar-fill {
+  height: 100%;
+  border-radius: 99px;
+  background: var(--primary);
+}
+.stock-bar-fill.warn { background: var(--warn); }
+.stock-bar-fill.danger { background: var(--danger); }
 .db-meta-row {
   margin-top: auto;
   padding-top: 8px;
@@ -528,6 +651,214 @@ textarea { resize: vertical; min-height: 76px; }
   flex-wrap: wrap;
   gap: 6px;
 }
+
+/* Phase 3: Adherence Heatmap & Condition Trend */
+.heatmap-wrap {
+  overflow-x: auto;
+  padding-bottom: 6px;
+}
+.heatmap-grid {
+  display: grid;
+  grid-template-rows: repeat(7, 15px);
+  grid-auto-flow: column;
+  grid-auto-columns: 15px;
+  gap: 4px;
+  width: max-content;
+}
+.hm-cell {
+  width: 15px;
+  height: 15px;
+  border-radius: 3px;
+  background: #ebedf0;
+  cursor: pointer;
+  transition: transform 0.1s;
+  border: 1px solid rgba(0,0,0,0.04);
+}
+.hm-cell:hover { transform: scale(1.22); z-index: 2; }
+.hm-cell.lv1 { background: #ccfbf1; }
+.hm-cell.lv2 { background: #5eead4; }
+.hm-cell.lv3 { background: #14b8a6; }
+.hm-cell.lv4 { background: #0f766e; }
+.hm-cell.selected { outline: 2px solid #1a2421; outline-offset: 1px; }
+.hm-legend {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+.hm-legend .hm-cell { width: 12px; height: 12px; cursor: default; }
+.hm-legend .hm-cell:hover { transform: none; }
+.hm-detail-box {
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.trend-chart-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 10px;
+}
+.trend-legend {
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+  font-size: 11.5px;
+  font-weight: 700;
+  margin-bottom: 6px;
+}
+.legend-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+/* Phase 3: Travel Packing List */
+.travel-group {
+  margin-bottom: 14px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  background: var(--surface);
+}
+.travel-group-head {
+  padding: 10px 14px;
+  font-weight: 800;
+  font-size: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  background: var(--surface-alt);
+  border-bottom: 1px solid var(--border);
+}
+.travel-group.cold .travel-group-head {
+  background: #e0f2fe;
+  color: #0369a1;
+  border-bottom-color: #bae6fd;
+}
+.pack-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid #f0f4f2;
+  cursor: pointer;
+}
+.pack-row:last-child { border-bottom: none; }
+.pack-row.packed { background: #f8fcfb; }
+.pack-row.packed .pack-name { text-decoration: line-through; color: var(--text-muted); }
+.pack-qty {
+  font-weight: 800;
+  font-size: 13px;
+  color: var(--primary);
+  background: var(--primary-light);
+  padding: 3px 9px;
+  border-radius: 8px;
+  white-space: nowrap;
+}
+
+/* Nutrient Gauges (Phase 2) */
+.gauge-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+.gauge-card {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 12px;
+}
+.gauge-card.over-ul {
+  background: #fef2f2;
+  border-color: #fecaca;
+}
+.gauge-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 6px;
+}
+.gauge-name { font-weight: 800; font-size: 13.5px; }
+.gauge-val { font-weight: 800; font-size: 14px; color: var(--primary); }
+.gauge-card.over-ul .gauge-val { color: var(--danger); }
+.gauge-track {
+  position: relative;
+  height: 10px;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: visible;
+  margin: 8px 0 6px;
+}
+.gauge-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 0.3s ease;
+}
+.gauge-fill.low { background: #94a3b8; }
+.gauge-fill.ok { background: #10b981; }
+.gauge-fill.high { background: #f59e0b; }
+.gauge-fill.over { background: #dc2626; }
+.gauge-marker {
+  position: absolute;
+  top: -3px;
+  width: 2px;
+  height: 16px;
+  background: #475569;
+  border-radius: 2px;
+}
+.gauge-marker.ul-mark { background: #dc2626; }
+.gauge-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--text-sub);
+}
+.gauge-sources {
+  margin-top: 6px;
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+
+/* Ratio Card */
+.ratio-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--primary-light);
+  margin-top: 12px;
+  font-size: 12.5px;
+}
+.ratio-bar.warn { background: var(--warn-light); color: #92400e; }
+
+/* Inventory Table */
+.inv-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid #f0f4f2;
+  flex-wrap: wrap;
+}
+.inv-row:last-child { border-bottom: none; }
 
 /* Synergy Tab */
 .syn-grid {
@@ -544,9 +875,7 @@ textarea { resize: vertical; min-height: 76px; }
   padding: 14px;
   box-shadow: var(--shadow);
 }
-.syn-card.warn {
-  border-left-color: var(--danger);
-}
+.syn-card.warn { border-left-color: var(--danger); }
 .syn-title { font-weight: 800; font-size: 14.5px; margin: 4px 0; }
 .syn-summary { font-size: 12.5px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
 .syn-card.warn .syn-summary { color: var(--danger); }
@@ -554,7 +883,7 @@ textarea { resize: vertical; min-height: 76px; }
 
 .cost-summary-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
   margin-bottom: 16px;
 }
@@ -566,7 +895,30 @@ textarea { resize: vertical; min-height: 76px; }
   box-shadow: var(--shadow);
 }
 .stat-label { font-size: 11.5px; color: var(--text-sub); font-weight: 700; }
-.stat-val { font-size: 22px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+.stat-val { font-size: 21px; font-weight: 800; color: var(--primary); margin-top: 4px; }
+
+/* Weekday Picker */
+.dow-picker {
+  display: flex;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+.dow-btn {
+  width: 36px;
+  height: 34px;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-sub);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.dow-btn.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
 
 /* Modal */
 .modal-backdrop {
@@ -584,7 +936,7 @@ textarea { resize: vertical; min-height: 76px; }
 .modal {
   background: var(--surface);
   width: 100%;
-  max-width: 720px;
+  max-width: 740px;
   max-height: 92vh;
   border-radius: 18px 18px 0 0;
   display: flex;
@@ -620,6 +972,11 @@ textarea { resize: vertical; min-height: 76px; }
   grid-template-columns: 1fr 1fr;
   gap: 12px;
 }
+.form-grid-3 {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
 .form-group { margin-bottom: 12px; }
 .form-group.full { grid-column: 1 / -1; }
 .form-group label {
@@ -651,7 +1008,7 @@ textarea { resize: vertical; min-height: 76px; }
 }
 .calc-banner strong { color: var(--primary); }
 
-/* Bottom Nav (Mobile) */
+/* Bottom Nav (Mobile - 5 tabs) */
 .bottom-nav {
   position: fixed;
   bottom: 0;
@@ -662,7 +1019,7 @@ textarea { resize: vertical; min-height: 76px; }
   backdrop-filter: blur(12px);
   border-top: 1px solid var(--border);
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   z-index: 50;
 }
 .bottom-nav button {
@@ -672,14 +1029,36 @@ textarea { resize: vertical; min-height: 76px; }
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 3px;
-  font-size: 11px;
+  gap: 2px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--text-muted);
   cursor: pointer;
+  position: relative;
 }
-.bottom-nav button .nav-ic { font-size: 19px; line-height: 1; }
+.bottom-nav button .nav-ic { font-size: 18px; line-height: 1; }
 .bottom-nav button.active { color: var(--primary); }
+
+/* Details guide */
+details.guide-box {
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 12px;
+  color: var(--text-sub);
+  margin-top: 10px;
+}
+details.guide-box summary {
+  cursor: pointer;
+  font-weight: 700;
+  color: var(--primary);
+}
+details.guide-box ol {
+  margin: 8px 0 0;
+  padding-left: 18px;
+}
+details.guide-box li { margin-bottom: 4px; }
 
 /* Toast */
 .toast {
@@ -698,10 +1077,12 @@ textarea { resize: vertical; min-height: 76px; }
   transition: all 0.25s;
   z-index: 200;
   box-shadow: var(--shadow-lg);
+  max-width: 90vw;
+  text-align: center;
 }
 .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
-@media (min-width: 768px) {
+@media (min-width: 820px) {
   body { padding-bottom: 30px; }
   .desktop-nav { display: flex; }
   .bottom-nav { display: none; }
@@ -710,8 +1091,9 @@ textarea { resize: vertical; min-height: 76px; }
   .toast { bottom: 24px; }
 }
 @media (max-width: 560px) {
-  .form-grid { grid-template-columns: 1fr; }
+  .form-grid, .form-grid-3 { grid-template-columns: 1fr; }
   .cond-grid { grid-template-columns: 1fr; }
+  .brand-text span.sub { display: none; }
 }
 </style>
 </head>
@@ -722,18 +1104,20 @@ textarea { resize: vertical; min-height: 76px; }
     <div class="brand">
       <div class="brand-logo">NF</div>
       <div class="brand-text">
-        <h1>NutriFlow</h1>
-        <span>ビタミン・ミネラル・菌 管理</span>
+        <h1>NutriFlow <span class="ver-pill">v3</span></h1>
+        <span class="sub">栄養管理・ヒートマップ・出張・Drive同期</span>
       </div>
     </div>
     <nav class="desktop-nav" id="desktopNav">
-      <button class="active" data-tab="today">📅 今日の摂取</button>
-      <button data-tab="db">📚 データベース</button>
-      <button data-tab="synergy">⚡ シナジー＆分析</button>
+      <button class="active" data-tab="today">📅 今日</button>
+      <button data-tab="db">📚 DB</button>
+      <button data-tab="synergy">📊 分析 <span id="desktopAlertDot" class="nav-dot" style="display:none;"></span></button>
+      <button data-tab="travel">🧳 出張準備</button>
       <button data-tab="settings">⚙️ 設定・同期</button>
     </nav>
     <div class="header-actions">
-      <button class="btn btn-primary btn-sm" id="quickAddBtn">＋ 新規登録</button>
+      <button class="sync-pill" id="headerSyncPill" title="Googleドライブ同期設定へ">☁️ 未接続</button>
+      <button class="btn btn-primary btn-sm" id="quickAddBtn">＋ 登録</button>
     </div>
   </div>
 </header>
@@ -758,7 +1142,7 @@ textarea { resize: vertical; min-height: 76px; }
     <div class="card progress-card">
       <div class="progress-row">
         <div>
-          <div style="font-size:12px;opacity:0.9;font-weight:600;">本日の摂取達成率</div>
+          <div style="font-size:12px;opacity:0.9;font-weight:600;">本日の摂取達成率（チェックで在庫自動減算）</div>
           <div class="progress-big" id="progressPercent">0%</div>
         </div>
         <div style="text-align:right;">
@@ -771,12 +1155,13 @@ textarea { resize: vertical; min-height: 76px; }
       </div>
     </div>
 
+    <div id="todayAlertsContainer"></div>
     <div id="slotsContainer"></div>
 
     <div class="card">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
         <strong style="font-size:14px;">📝 本日の体感・コンディションメモ</strong>
-        <span style="font-size:11px;color:var(--text-muted);">自動保存</span>
+        <span style="font-size:11px;color:var(--text-muted);">自動保存（分析タブで推移グラフ化）</span>
       </div>
       <div class="cond-grid" id="conditionGrid"></div>
       <input type="text" id="dailyMemoInput" placeholder="例：L-スレオニン酸Mgで中途覚醒なし / 腸内環境良好..." style="margin-top:10px;">
@@ -790,9 +1175,10 @@ textarea { resize: vertical; min-height: 76px; }
         <span class="search-icon">🔍</span>
         <input type="text" id="dbSearchInput" placeholder="日本語・中国語・英語・菌株・作用で検索...">
       </div>
-      <select id="dbStatusFilter" style="width:auto;min-width:130px;">
+      <select id="dbStatusFilter" style="width:auto;min-width:140px;">
         <option value="all">すべて表示</option>
         <option value="active">常用・管理中のみ</option>
+        <option value="low_stock">⚠️ 在庫少のみ</option>
         <option value="reference">検討中・参照用のみ</option>
       </select>
       <button class="btn btn-primary" id="dbAddBtn">＋ サプリ追加</button>
@@ -809,12 +1195,74 @@ textarea { resize: vertical; min-height: 76px; }
     <div class="db-grid" id="dbGrid"></div>
   </section>
 
-  <!-- TAB 3: SYNERGY & ANALYTICS -->
+  <!-- TAB 3: ANALYTICS & SYNERGY -->
   <section class="tab-panel" id="tab-synergy">
     <div class="cost-summary-grid" id="costSummaryGrid"></div>
 
+    <!-- Phase 3: Adherence Heatmap & Condition Trend -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+        <div>
+          <div style="font-weight:800;font-size:15px;">🔥 継続率ヒートマップ（過去12週間）＆ 体感トレンド</div>
+          <div style="font-size:12px;color:var(--text-sub);" id="heatmapStatsText">セルをタップするとその日の記録と体感を確認できます</div>
+        </div>
+      </div>
+      <div class="heatmap-wrap">
+        <div class="heatmap-grid" id="adherenceHeatmap"></div>
+      </div>
+      <div class="hm-legend">
+        <span>0%</span>
+        <div class="hm-cell"></div>
+        <div class="hm-cell lv1"></div>
+        <div class="hm-cell lv2"></div>
+        <div class="hm-cell lv3"></div>
+        <div class="hm-cell lv4"></div>
+        <span>100%</span>
+      </div>
+      <div id="heatmapDetailBox"></div>
+
+      <div class="section-divider" style="margin-top:16px;">📈 直近14日間の体感コンディション推移</div>
+      <div class="trend-legend">
+        <span><span class="legend-dot" style="background:#7c3aed;"></span>睡眠の質</span>
+        <span><span class="legend-dot" style="background:#10b981;"></span>腸内・便通</span>
+        <span><span class="legend-dot" style="background:#f59e0b;"></span>活力・トレ集中</span>
+      </div>
+      <div class="trend-chart-wrap" id="conditionTrendChart"></div>
+    </div>
+
+    <!-- Phase 2: Nutrient Aggregation & RDA/UL Gauges -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+        <div>
+          <div style="font-weight:800;font-size:15px;">🧪 栄養素合算 ＆ RDA（推奨量）／ UL（上限量）ゲージ</div>
+          <div style="font-size:12px;color:var(--text-sub);">マルチビタミン＋単体サプリの含有量を自動合算</div>
+        </div>
+        <div class="mode-pills" id="gaugeScopePills">
+          <button class="mode-pill active" data-scope="planned">本日の予定合計</button>
+          <button class="mode-pill" data-scope="checked">本日の摂取済のみ</button>
+        </div>
+      </div>
+      <div id="zincCopperRatioBox"></div>
+      <div class="gauge-grid" id="nutrientGaugeGrid"></div>
+    </div>
+
+    <!-- Phase 2: Inventory & Reorder Panel -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <div>
+          <div style="font-weight:800;font-size:15px;">📦 在庫カウントダウン ＆ 再発注アラート</div>
+          <div style="font-size:12px;color:var(--text-sub);">残日数が少ない順に常用アイテムを表示</div>
+        </div>
+        <label style="display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;cursor:pointer;">
+          <input type="checkbox" id="toggleAutoDeduct" style="width:auto;"> チェック時に在庫を自動減算
+        </label>
+      </div>
+      <div id="inventoryList"></div>
+    </div>
+
+    <!-- Auto Conflict Diagnosis -->
     <div class="card" id="autoCheckCard">
-      <div style="font-weight:800;font-size:15px;margin-bottom:8px;">🔎 現在のスケジュール自動診断（相乗＆競合チェック）</div>
+      <div style="font-weight:800;font-size:15px;margin-bottom:8px;">🔎 スケジュール自動診断（タイミング衝突＆相乗チェック）</div>
       <div id="autoCheckResults" style="font-size:13px;"></div>
     </div>
 
@@ -825,10 +1273,95 @@ textarea { resize: vertical; min-height: 76px; }
     <div class="syn-grid" id="antagonismGrid"></div>
   </section>
 
-  <!-- TAB 4: SETTINGS -->
-  <section class="tab-panel" id="tab-settings">
+  <!-- TAB 4: TRAVEL PACKING LIST (Phase 3) -->
+  <section class="tab-panel" id="tab-travel">
     <div class="card">
-      <h3 style="margin:0 0 12px;font-size:15px;">💱 通貨・為替レート設定（コスト計算用）</h3>
+      <h3 style="margin:0 0 6px;font-size:16px;">🧳 出張・旅行用 小分けリスト自動生成</h3>
+      <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 14px;">
+        日程と滞在中の活動スタイルを指定すると、曜日サイクル（銅など）も考慮して必要量を自動計算し、<strong>要冷蔵品・ピルケース・粉末</strong>別にパッキングリストを生成します。
+      </p>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>出発日</label>
+          <input type="date" id="travelStartDate">
+        </div>
+        <div class="form-group">
+          <label>日数（泊数＋1日など）</label>
+          <input type="number" min="1" max="60" id="travelDays" value="4">
+        </div>
+        <div class="form-group">
+          <label>滞在中の活動モード</label>
+          <select id="travelMode">
+            <option value="rest">🛋️ 通常出張・旅行（筋トレ前後を除く）</option>
+            <option value="sport">🏸 スポーツ予定あり</option>
+            <option value="workout">🏋️ 現地ジムあり（筋トレ前後も含む）</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>予備日数（遅延・紛失対策）</label>
+          <select id="travelBuffer">
+            <option value="0">予備なし（ぴったり）</option>
+            <option value="1" selected>＋1日分の予備を含める</option>
+            <option value="2">＋2日分の予備を含める</option>
+          </select>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:4px;">
+        <button class="btn btn-primary" id="generateTravelBtn">✨ 小分けリストを生成</button>
+        <button class="btn" id="copyTravelListBtn">📋 テキストコピー</button>
+        <button class="btn btn-ghost btn-sm" id="clearPackChecksBtn">チェックをリセット</button>
+      </div>
+    </div>
+
+    <div id="travelSummaryBanner"></div>
+    <div id="travelListContainer"></div>
+  </section>
+
+  <!-- TAB 5: SETTINGS & SYNC -->
+  <section class="tab-panel" id="tab-settings">
+    <!-- Phase 3: Google Drive Sync -->
+    <div class="card">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:8px;">
+        <h3 style="margin:0;font-size:15px;">☁️ Googleドライブ同期（BYO Client ID / 端末間クラウド同期）</h3>
+        <span id="driveStatusBadge" class="badge b-muted">未接続</span>
+      </div>
+      <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 12px;">
+        ご自身のGoogle Cloud OAuthクライアントIDを設定すると、Googleドライブ内の専用フォルダに <code>nutriflow_data.json</code> を直接保存・復元できます（<code>drive.file</code> 権限のみ使用）。
+      </p>
+      <div class="form-grid">
+        <div class="form-group full">
+          <label>Google OAuth 2.0 クライアントID（Webアプリケーション用）</label>
+          <input type="text" id="settingDriveClientId" placeholder="xxxxxxxxxxxx-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.apps.googleusercontent.com">
+        </div>
+        <div class="form-group">
+          <label>同期フォルダ名（Googleドライブ直下）</label>
+          <input type="text" id="settingDriveFolder" placeholder="NutriFlow_Sync">
+        </div>
+        <div class="form-group">
+          <label>自動アップロード（設定保存・同期用）</label>
+          <div style="font-size:12px;color:var(--text-sub);padding-top:8px;" id="driveLastSyncLabel">最終同期: まだ同期していません</div>
+        </div>
+      </div>
+      <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:4px;">
+        <button class="btn btn-primary btn-sm" id="saveDriveConfigBtn">設定を保存</button>
+        <button class="btn btn-accent btn-sm" id="driveConnectBtn">🔑 Googleに接続</button>
+        <button class="btn btn-sm" id="driveUploadBtn" disabled>⬆️ ドライブへ保存（Upload）</button>
+        <button class="btn btn-sm" id="driveDownloadBtn" disabled>⬇️ ドライブから復元（Download）</button>
+      </div>
+      <details class="guide-box">
+        <summary>📖 Googleドライブ同期の初期セットアップ手順（初回のみ・約3分）</summary>
+        <ol>
+          <li>Google Cloud Console の「APIとサービス」→「ライブラリ」から <strong>Google Drive API</strong> を有効化します。</li>
+          <li>「OAuth同意画面」でユーザータイプを「外部」にし、テストユーザーにご自身のGoogleアカウントを追加します。</li>
+          <li>「認証情報」→「認証情報を作成」→「OAuthクライアントID」（種類：<strong>ウェブアプリケーション</strong>）を作成します。</li>
+          <li>「承認済みのJavaScript生成元」に、このアプリをホストするURL（例：<code>https://ユーザー名.github.io</code>）を登録します（※<code>file://</code> 直開きではGoogle OAuthは動作しないため、GitHub Pages等のHTTPS環境でご利用ください）。</li>
+          <li>発行されたクライアントIDを上の入力欄に貼り付けて保存し、「Googleに接続」を押します。</li>
+        </ol>
+      </details>
+    </div>
+
+    <div class="card">
+      <h3 style="margin:0 0 12px;font-size:15px;">💱 通貨・為替レート・在庫設定</h3>
       <div class="form-grid">
         <div class="form-group">
           <label>基準表示通貨</label>
@@ -846,14 +1379,18 @@ textarea { resize: vertical; min-height: 76px; }
           <label>1 USD（米ドル）あたりの円レート</label>
           <input type="number" step="0.1" id="settingUsdRate">
         </div>
+        <div class="form-group">
+          <label>デフォルト再発注アラート残日数</label>
+          <input type="number" id="settingReorderDays" placeholder="14">
+        </div>
       </div>
-      <button class="btn btn-primary btn-sm" id="saveSettingsBtn">レート設定を保存</button>
+      <button class="btn btn-primary btn-sm" id="saveSettingsBtn">設定を保存</button>
     </div>
 
     <div class="card">
-      <h3 style="margin:0 0 8px;font-size:15px;">💾 JSONバックアップ＆復元（端末間同期）</h3>
+      <h3 style="margin:0 0 8px;font-size:15px;">💾 JSONバックアップ＆復元（オフライン端末間同期）</h3>
       <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 12px;">
-        全データベース、購入履歴、スケジュール、毎日の摂取ログを1つのJSONファイルに書き出し・復元できます。PCとスマホ間での引き継ぎにご利用ください。
+        全データベース、栄養成分、在庫数、購入履歴、スケジュール、毎日の摂取ログ・体感記録を1つのJSONファイルに書き出し・復元できます。Phase 1・2のバックアップも互換読み込み可能です。
       </p>
       <div style="display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
         <button class="btn btn-primary" id="exportJsonBtn">⬇️ JSONエクスポート</button>
@@ -868,18 +1405,19 @@ textarea { resize: vertical; min-height: 76px; }
     <div class="card">
       <h3 style="margin:0 0 8px;font-size:15px;color:var(--danger);">🔄 データ初期化</h3>
       <p style="font-size:12.5px;color:var(--text-sub);margin:0 0 12px;">
-        初期マスターデータ（全40種・デフォルトスケジュール）に戻します。現在の編集内容は上書きされます。
+        初期マスターデータ（全40種・デフォルトスケジュール・栄養成分値）に戻します。現在の編集内容は上書きされます。
       </p>
       <button class="btn btn-danger btn-sm" id="resetDataBtn">初期マスターデータへリセット</button>
     </div>
   </section>
 </main>
 
-<!-- Mobile Bottom Navigation -->
+<!-- Mobile Bottom Navigation (5 tabs) -->
 <nav class="bottom-nav" id="bottomNav">
   <button class="active" data-tab="today"><span class="nav-ic">📅</span>今日</button>
   <button data-tab="db"><span class="nav-ic">📚</span>DB</button>
-  <button data-tab="synergy"><span class="nav-ic">⚡</span>シナジー</button>
+  <button data-tab="synergy"><span class="nav-ic">📊</span>分析</button>
+  <button data-tab="travel"><span class="nav-ic">🧳</span>出張</button>
   <button data-tab="settings"><span class="nav-ic">⚙️</span>設定</button>
 </nav>
 
@@ -944,13 +1482,40 @@ textarea { resize: vertical; min-height: 76px; }
         </div>
       </div>
 
-      <div class="section-divider">購入EC・価格・コスト管理</div>
+      <div class="section-divider">在庫管理 ＆ 購入EC・コスト</div>
       <div class="calc-banner" id="modalCostBanner">
         <span>1日単価: <strong id="calcDailyCost">-</strong></span>
-        <span>月額目安(30日): <strong id="calcMonthlyCost">-</strong></span>
-        <span>1容器持ち日数: <strong id="calcDaysLast">-</strong></span>
+        <span>月額目安: <strong id="calcMonthlyCost">-</strong></span>
+        <span>残り日数: <strong id="calcDaysRemain">-</strong></span>
+        <span>切れ予測: <strong id="calcRunoutDate">-</strong></span>
       </div>
       <div class="form-grid">
+        <div class="form-group">
+          <label>現在在庫残量（<span id="fUnitLabel">粒</span>）</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" step="0.1" id="fStockRemaining" placeholder="60">
+            <button type="button" class="btn btn-sm" id="refillOneBottleBtn" title="内容量分を補充">＋1容器補充</button>
+          </div>
+        </div>
+        <div class="form-group">
+          <label>再発注アラート閾値（残り日数）</label>
+          <input type="number" id="fReorderDays" placeholder="14">
+        </div>
+        <div class="form-group">
+          <label>内容量（1容器の総粒数 / 総g）</label>
+          <div style="display:flex;gap:6px;">
+            <input type="number" step="0.1" id="fTotalServings" placeholder="60">
+            <input type="text" id="fUnit" placeholder="粒/g" style="width:85px;">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>1回量 × 1日回数（コスト＆残日数基準）</label>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <input type="number" step="0.1" id="fDosePerTime" placeholder="1">
+            <span>×</span>
+            <input type="number" step="0.1" id="fTimesPerDay" placeholder="1">
+          </div>
+        </div>
         <div class="form-group">
           <label>購入ECショップ</label>
           <select id="fShop">
@@ -964,7 +1529,7 @@ textarea { resize: vertical; min-height: 76px; }
         </div>
         <div class="form-group">
           <label>店舗名・ブランドメモ</label>
-          <input type="text" id="fShopDetail" placeholder="例：Life Extension公式 / 〇〇薬局">
+          <input type="text" id="fShopDetail" placeholder="例：Life Extension公式">
         </div>
         <div class="form-group">
           <label>購入日</label>
@@ -981,29 +1546,17 @@ textarea { resize: vertical; min-height: 76px; }
             </select>
           </div>
         </div>
-        <div class="form-group">
-          <label>内容量（総粒数 / 総回分 / 総g）</label>
-          <div style="display:flex;gap:6px;">
-            <input type="number" step="0.1" id="fTotalServings" placeholder="60">
-            <input type="text" id="fUnit" placeholder="粒/g" style="width:85px;">
-          </div>
-        </div>
-        <div class="form-group">
-          <label>1回量 × 1日回数</label>
-          <div style="display:flex;gap:6px;align-items:center;">
-            <input type="number" step="0.1" id="fDosePerTime" placeholder="1">
-            <span>×</span>
-            <input type="number" step="0.1" id="fTimesPerDay" placeholder="1">
-          </div>
-        </div>
         <div class="form-group full">
-          <label>商品URL（任意）</label>
+          <label>商品URL（再発注リンク用・任意）</label>
           <div style="display:flex;gap:6px;">
             <input type="url" id="fUrl" placeholder="https://...">
-            <a id="fUrlLink" href="#" target="_blank" class="btn btn-sm" style="display:none;text-decoration:none;">開く↗</a>
+            <a id="fUrlLink" href="#" target="_blank" class="btn btn-sm" style="display:none;">開く↗</a>
           </div>
         </div>
       </div>
+
+      <div class="section-divider">栄養素含有量（1単位［1粒 / 1g / 1回分］あたり・合算ゲージ用）</div>
+      <div class="form-grid-3" id="nutrientInputsGrid"></div>
 
       <div class="section-divider">購入履歴ログ</div>
       <div id="purchaseHistoryList" style="font-size:12.5px;margin-bottom:8px;"></div>
@@ -1021,7 +1574,7 @@ textarea { resize: vertical; min-height: 76px; }
 
 <!-- MODAL: Add/Edit Schedule Item -->
 <div class="modal-backdrop" id="schModalBackdrop">
-  <div class="modal" style="max-width:520px;">
+  <div class="modal" style="max-width:540px;">
     <div class="modal-header">
       <div class="modal-title" id="schModalTitle">スケジュール項目を追加</div>
       <button class="btn btn-ghost btn-sm" id="closeSchModal">✕</button>
@@ -1052,18 +1605,26 @@ textarea { resize: vertical; min-height: 76px; }
       </div>
       <div class="form-grid">
         <div class="form-group">
-          <label>摂取量メモ</label>
+          <label>表示用の摂取量テキスト</label>
           <input type="text" id="schDoseText" placeholder="例：2粒 / 5g">
         </div>
         <div class="form-group">
-          <label>表示モード</label>
-          <select id="schMode">
-            <option value="all">毎日（全モード）</option>
-            <option value="workout">筋トレ日のみ</option>
-            <option value="sport">スポーツ日のみ</option>
-            <option value="active_days">筋トレ日＋スポーツ日</option>
-          </select>
+          <label>計算・在庫減算用の数値（単位数）</label>
+          <input type="number" step="0.1" id="schDoseNum" placeholder="1">
         </div>
+      </div>
+      <div class="form-group">
+        <label>活動モード条件</label>
+        <select id="schMode">
+          <option value="all">毎日（全モード）</option>
+          <option value="workout">筋トレ日のみ</option>
+          <option value="sport">スポーツ日のみ</option>
+          <option value="active_days">筋トレ日＋スポーツ日</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>曜日サイクル設定（特定曜日のみ摂取したい場合に選択）</label>
+        <div class="dow-picker" id="schDowPicker"></div>
       </div>
       <div class="form-group">
         <label>摂取メモ（例：冷水厳守・食後など）</label>
@@ -1085,8 +1646,9 @@ textarea { resize: vertical; min-height: 76px; }
 <script>
 const STORAGE_KEY = "nutriflow_v1_data";
 
-const MASTER_DB = [{"id": "vit_twoperday", "nameJa": "マルチビタミン＆ミネラル（Two-Per-Day等）", "nameZh": "综合维生素（每日两粒）", "nameEn": "Multivitamin (Two-Per-Day)", "category": "vitamin", "status": "active", "form": "活性型ビタミンB群・高用量マルチ", "description": "日々の基礎栄養を底上げするベースサプリメント。Life Extension Two-Per-Dayなどは活性型B群（メチルコバラミン・P-5-P・メチル葉酸）やセレン・亜鉛などが高配合されているため、単体サプリ（特に亜鉛・ビタミンD・葉酸・B6）との成分重複の基準点として管理することが重要。", "rda": "目安: 1〜2粒/日（食後分割推奨）", "storage": "常温・防湿・遮光", "intakeRule": "脂溶性ビタミンを含むため必ず食後（脂質あり）に摂取。朝・昼または昼・夕に分けると血中濃度が安定。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 2, "unit": "粒", "purchaseHistory": []}, {"id": "vit_superk", "nameJa": "ビタミンK複合（Super K：K1/MK-4/MK-7）", "nameZh": "超级维生素K（K1/MK-4/MK-7）", "nameEn": "Vitamin K Complex (Super K)", "category": "vitamin", "status": "active", "form": "フィトナジオン(K1) + メナキノン-4(MK-4) + メナキノン-7(MK-7)", "description": "ビタミンD3によって腸管から吸収されたカルシウムを、骨基質（オステオカルシン）へ適切に沈着させ、血管や軟部組織の石灰化を防ぐ必須脂溶性ビタミン。即効性のMK-4と血中半減期が長いMK-7の両方を含む複合型が理想的。", "rda": "目安: 1粒/日（MK-7 90〜180mcg等）", "storage": "常温・遮光", "intakeRule": "脂溶性のため脂質を含む食事（昼食または夕食）の直後に摂取。ビタミンD3・オメガ3との同時摂取が最適。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 90, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "vit_d3", "nameJa": "ビタミンD3", "nameZh": "维生素D3", "nameEn": "Vitamin D3 (Cholecalciferol)", "category": "vitamin", "status": "active", "form": "コレカルシフェロール（オイルソフトジェル）", "description": "カルシウム吸収促進、免疫調整、筋力維持、テストステロン合成サポートに関わる脂溶性ホルモン様ビタミン。体内での活性化にはマグネシウムが補因子として必須であり、カルシウム代謝の安全性確保のためビタミンK2とセットでの運用が基本。", "rda": "目安: 2,000〜5,000 IU/日（UL: 4,000〜10,000 IU）", "storage": "常温・遮光", "intakeRule": "脂溶性のため脂質のある食事（昼食推奨）と一緒に摂取。夜遅くに摂るとメラトニン分泌に影響する説があるため日中推奨。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "vit_c", "nameJa": "ビタミンC（アスコルビン酸）", "nameZh": "维生素C（抗坏血酸）", "nameEn": "Vitamin C (Ascorbic Acid)", "category": "vitamin", "status": "active", "form": "L-アスコルビン酸（水溶性・粉末/カプセル/タイムリリース）", "description": "強力な水溶性抗酸化物質であり、コラーゲン合成（関節・腱・皮膚の修復）、副腎疲労ケア、免疫機能、非ヘム鉄の還元吸収促進に不可欠。血中半減期が短いため、1回大量よりも複数回に分けて摂取する方が利用効率が高い。", "rda": "目安: 500〜2,000 mg/日（分割摂取推奨）", "storage": "常温・防湿・遮光", "intakeRule": "水溶性。食後に分服すると胃への刺激が少なく吸収率も高い。UC-II（コラーゲン）や鉄との相乗効果が高い。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 100, "dosePerTime": 1, "timesPerDay": 2, "unit": "粒", "purchaseHistory": []}, {"id": "vit_folate", "nameJa": "葉酸（ビタミンB9）", "nameZh": "叶酸", "nameEn": "Folic Acid / Methylfolate (Vitamin B9)", "category": "vitamin", "status": "reference", "form": "葉酸 / L-5-メチルテトラヒドロ葉酸（活性型）", "description": "DNA合成、赤血球の産生（造血）、ホモシステイン代謝（心血管保護）に不可欠な水溶性ビタミン。ビタミンB12と協調して働く。マルチビタミンに十分量含まれている場合が多いため、単体追加時は合計量を確認すること。", "rda": "RDA: 240〜400 mcg / UL: 1,000 mcg", "storage": "常温・遮光", "intakeRule": "水溶性。食後または鉄・ビタミンB12と同時摂取で造血サポート効率アップ。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_mg_gly", "nameJa": "グリシン酸マグネシウム", "nameZh": "甘氨酸镁", "nameEn": "Magnesium Glycinate (Bisglycinate)", "category": "mineral", "status": "active", "form": "ビスグリシン酸キレート形態", "description": "アミノ酸のグリシンと結合させた高吸収キレート型マグネシウム。酸化マグネシウムのような下剤作用（浸透圧性下痢）が極めて少なく胃腸に優しい。グリシン自体にも深部体温低下・入眠促進作用があるため、就寝前のリラックスと筋弛緩に最適。", "rda": "RDA: 350〜420 mg/日（元素Mg換算）", "storage": "常温・防湿", "intakeRule": "就寝30〜60分前が最適。カフェインとの同時摂取は排泄を増やすため避ける。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 90, "dosePerTime": 2, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_mg_threonate", "nameJa": "L-スレオニン酸マグネシウム", "nameZh": "L-苏糖酸镁", "nameEn": "Magnesium L-Threonate (Magtein)", "category": "mineral", "status": "active", "form": "L-スレオニン酸塩（Magtein特許形態等）", "description": "MITの研究で開発された、血液脳関門（BBB）を効率よく通過し脳内マグネシウム濃度を高められる特殊形態。シナプス密度の維持、記憶力・認知機能、睡眠の質（深いノンレム睡眠・中途覚醒の軽減）向上に特化。元素Mg含有量は少なめなのでグリシン酸Mgとの併用が効果的。", "rda": "目安: 化合物として1,000〜2,000 mg/日（元素Mg 72〜144 mg）", "storage": "常温・防湿", "intakeRule": "就寝前（または日中1粒＋就寝前2粒）。L-テアニン・アピゲニンとの睡眠スタック相乗効果が高い。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 90, "dosePerTime": 2, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_mg_oxide", "nameJa": "酸化／炭酸マグネシウム（比較参照用）", "nameZh": "氧化镁／碳酸镁", "nameEn": "Magnesium Oxide / Carbonate", "category": "mineral", "status": "reference", "form": "無機塩（低吸収）", "description": "安価なマルチビタミンや便秘薬によく使われる無機マグネシウム。元素重量比は高いものの生体吸収率は約4%前後と非常に低く、腸内に水分を引き込んで軟便・下痢を起こしやすい。マルチビタミン記載のMg量を過信しないための比較参照データ。", "rda": "参照用（単体補給にはキレート型推奨）", "storage": "常温", "intakeRule": "便秘対策以外での積極摂取は非推奨。", "shop": "その他", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_zinc", "nameJa": "亜鉛（キレート／ピコリン酸／グルコン酸）", "nameZh": "锌（螯合锌／吡啶甲酸锌）", "nameEn": "Zinc (Chelated / Picolinate)", "category": "mineral", "status": "active", "form": "ピコリン酸亜鉛 / ビスグリシン酸亜鉛", "description": "300種以上の酵素の補因子。テストステロン合成、タンパク質合成、免疫応答、粘膜・皮膚の修復に不可欠。ただし1日30〜50mg以上の継続摂取は腸管のメタロチオネインを誘導し銅の吸収を阻害するため、必ず銅とのバランス（亜鉛10〜15：銅1）を管理すること。", "rda": "RDA: 11 mg / 目標: 15〜30 mg / UL: 40 mg", "storage": "常温・防湿", "intakeRule": "空腹時は吐き気を起こしやすいため食後（夕食推奨）に摂取。銅・カルシウム・鉄・コーヒーとは時間帯を分離。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_copper", "nameJa": "キレート銅（Swanson Albion等）", "nameZh": "螯合铜", "nameEn": "Chelated Copper (Albion TRAACS)", "category": "mineral", "status": "active", "form": "ビスグリシン酸銅（Albionキレート）", "description": "赤血球形成、鉄の運搬、コラーゲン架橋、抗酸化酵素（SOD）の活性に必須の微量ミネラル。亜鉛を高用量で継続摂取している場合、二次的な銅欠乏（貧血・白血球減少・疲労感）を防ぐために週数回またはバランス量で補う。", "rda": "RDA: 0.9 mg / UL: 10 mg（亜鉛15に対し銅1目安）", "storage": "常温・防湿", "intakeRule": "亜鉛と同時摂取すると吸収競合するため、亜鉛と別の時間帯（例：昼食時、または週1〜2回のサイクル摂取）に配置。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_iron", "nameJa": "鉄（ヘム鉄／キレート鉄）", "nameZh": "铁（螯合铁／血红素铁）", "nameEn": "Iron (Bisglycinate / Heme)", "category": "mineral", "status": "reference", "form": "ビスグリシン酸鉄（フェロケル）等", "description": "ヘモグロビン・ミオグロビンの構成要素で酸素運搬とミトコンドリアのエネルギー産生に必須。成人男性は過剰蓄積（フェリチン過多による酸化ストレス）リスクがあるため、血液検査値を確認した上で必要な場合のみ摂取する。", "rda": "RDA(男性): 7.5〜8 mg / UL: 45 mg", "storage": "常温・防湿", "intakeRule": "ビタミンCと同時摂取で吸収率大幅アップ。コーヒー・緑茶（タンニン）やカルシウムとは最低1時間空ける。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_calcium", "nameJa": "カルシウム", "nameZh": "钙", "nameEn": "Calcium (Citrate / Malate)", "category": "mineral", "status": "reference", "form": "クエン酸カルシウム / リンゴ酸カルシウム", "description": "骨・歯の形成だけでなく、筋収縮のトリガーや神経伝達に不可欠。サプリでの過剰単体摂取は血管石灰化リスクが議論されているため、食事由来を基本とし、摂る場合も必ずマグネシウム・ビタミンD3・K2とバランスを取る。", "rda": "RDA: 750〜1,000 mg / UL: 2,500 mg", "storage": "常温・防湿", "intakeRule": "亜鉛・鉄の吸収を阻害するため同時摂取を避ける。1回500mg以下に分けると吸収が良い。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "min_potassium", "nameJa": "カリウム", "nameZh": "钾", "nameEn": "Potassium (Citrate / Gluconate)", "category": "mineral", "status": "reference", "form": "クエン酸カリウム / グルコン酸カリウム", "description": "細胞内液の主要陽イオン。ナトリウム排出による血圧・むくみ調整、発汗が多いスポーツ（バドミントン等）や筋トレ時の筋痙攣予防に重要。サプリ1粒あたりの上限規制（99mg等）があるため、食事（アボカド・バナナ・海藻・野菜）と組み合わせて補う。", "rda": "目安: 3,000〜3,400 mg/日（食事合計）", "storage": "常温・防湿", "intakeRule": "胃粘膜刺激を避けるため食後または十分な水と一緒に摂取。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 100, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "bac_subtilis", "nameJa": "枯草菌（納豆菌・バチルス菌）", "nameZh": "枯草芽孢杆菌", "nameEn": "Bacillus subtilis", "category": "bacteria", "status": "active", "form": "芽胞形成菌（常温安定）", "description": "強固な芽胞を形成するため熱・胃酸・胆汁酸に極めて強く、生きたまま腸まで到達する好気性菌。腸管内で酸素を消費して嫌気環境を作り出すことで、偏性嫌気性の酪酸菌やビフィズス菌が定着・増殖しやすい土壌を整える「先遣隊」の役割を果たす。", "rda": "目安: 製品推奨量（数億〜数十億CFU）", "storage": "常温保存可・防湿", "intakeRule": "起床時または食後に水で摂取。酪酸菌・ビフィズス菌・プレバイオティクスとの同時摂取で強力な相乗効果。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "purchaseHistory": []}, {"id": "bac_butyricum", "nameJa": "酪酸菌", "nameZh": "丁酸梭菌", "nameEn": "Clostridium butyricum", "category": "bacteria", "status": "active", "form": "芽胞形成・偏性嫌気性菌（宮入菌等）", "description": "芽胞を持つため胃酸に負けず大腸まで生きたまま届き、水溶性食物繊維を発酵して「酪酸（短鎖脂肪酸）」を産生する。酪酸は大腸上皮細胞の主要なエネルギー源となり、腸管バリア機能（タイトジャンクション）強化、抗炎症（制御性T細胞誘導）、便通改善に貢献。", "rda": "目安: 製品推奨量", "storage": "常温保存可・防湿", "intakeRule": "起床時または食後。イヌリン・難消化性デキストリンをエサとして同時摂取すると酪酸産生量が飛躍的に高まる。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "purchaseHistory": []}, {"id": "bac_lactis", "nameJa": "ビフィズス菌（ラクティス菌）", "nameZh": "乳双歧杆菌", "nameEn": "Bifidobacterium animalis subsp. lactis", "category": "bacteria", "status": "active", "form": "生菌（HN019 / BB-12 / Bi-07等の菌株）", "description": "耐酸性・酸素耐性が比較的高いビフィズス菌の代表種。腸管通過時間の短縮（便通改善）、NK細胞活性などの免疫調整、粘膜防御に優れたエビデンスを持つ。生菌であるため熱と湿気に弱く、保管と摂取時の水温管理が重要。", "rda": "目安: 50億〜200億 CFU/日", "storage": "要冷蔵（2〜8℃）・防湿", "intakeRule": "必ず冷水または常温水で摂取（熱い飲み物・コーヒー厳禁）。起床時の水と同時、または食後が推奨。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "purchaseHistory": []}, {"id": "bac_longum", "nameJa": "ビフィズス菌（ロンガム菌）", "nameZh": "长双歧杆菌", "nameEn": "Bifidobacterium longum", "category": "bacteria", "status": "active", "form": "ヒト由来生菌（BB536 / 35624等の菌株）", "description": "ヒトの腸内に広く常在する代表的なビフィズス菌。酢酸と乳酸を産生して腸内を弱酸性に保ち、悪玉菌の増殖を抑制。腸脳相関によるストレス軽減、花粉症・アレルギー緩和、腸管バリア保護にも高い評価を持つ。", "rda": "目安: 50億〜200億 CFU/日", "storage": "要冷蔵（2〜8℃）・防湿", "intakeRule": "冷水または常温水で摂取（熱い飲料厳禁）。枯草菌・酪酸菌・ラクティス菌・イヌリンとのシンバイオティクス運用が理想。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "purchaseHistory": []}, {"id": "pre_inulin", "nameJa": "イヌリン", "nameZh": "菊粉", "nameEn": "Inulin", "category": "bacteria", "status": "active", "form": "水溶性食物繊維（チコリ・菊芋由来プレバイオティクス）", "description": "消化酵素で分解されず大腸まで届き、ビフィズス菌や酪酸菌の最良のエサ（発酵基質）となるプレバイオティクス。短鎖脂肪酸の産生を強力に促す。発酵性が高いため、初回から大量に摂るとガス・腹部膨満が出やすく、少量（2〜3g）から段階的に慣らすのがコツ。", "rda": "目安: 3〜10 g/日", "storage": "常温・厳重防湿（吸湿固結注意）", "intakeRule": "起床時のプロバイオティクス4菌種と同時に水へ溶かして摂取するとシンバイオティクス効果が最大化。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "pre_dextrin", "nameJa": "難消化性デキストリン", "nameZh": "抗性糊精", "nameEn": "Indigestible Dextrin (Resistant Maltodextrin)", "category": "bacteria", "status": "active", "form": "水溶性食物繊維（トウモロコシ由来）", "description": "無味無臭で溶けやすい水溶性食物繊維。イヌリンに比べて発酵スピードが穏やかでガスが発生しにくく、食後血糖値の急上昇抑制、中性脂肪吸収緩和、便のかさ増し、善玉菌の穏やかなエサとして幅広く活用できる。", "rda": "目安: 5〜15 g/日", "storage": "常温・防湿", "intakeRule": "起床時の菌スタックや、糖質を含む食事（昼食・夕食）の飲み物に混ぜて摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "pre_ebios", "nameJa": "乾燥酵母（エビオス錠等）", "nameZh": "啤酒酵母（爱表斯）", "nameEn": "Brewer's Yeast (EBIOS)", "category": "bacteria", "status": "reference", "form": "乾燥ビール酵母", "description": "天然由来のビタミンB群、必須アミノ酸、ミネラル、食物繊維、核酸をバランスよく含む。胃腸の消化機能サポートと乳酸菌・ビフィズス菌の増殖補助に働く。プリン体がやや含まれるため尿酸値が気になる場合は注意。", "rda": "目安: 1回10錠・1日3回（製品基準）", "storage": "常温・防湿", "intakeRule": "食後に水で摂取。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 66, "dosePerTime": 10, "timesPerDay": 3, "unit": "錠", "purchaseHistory": []}, {"id": "func_coq10", "nameJa": "コエンザイムQ10（還元型 / リポソーム酸化型粉）", "nameZh": "辅酶Q10（还原型／脂质体粉）", "nameEn": "CoQ10 (Ubiquinol / Liposomal Ubiquinone)", "category": "functional", "status": "active", "form": "ユビキノール / 50%リポソームCoQ10粉末", "description": "ミトコンドリア電子伝達系でのATP（エネルギー）産生に必須の補酵素かつ強力な脂溶性抗酸化物質。加齢とともに体内合成量が減少するため、心肺持久力、疲労回復、細胞保護に重要。リポソーム化や還元型は通常型より吸収率が大幅に高い。", "rda": "目安: 100〜300 mg/日", "storage": "冷蔵または冷暗所・遮光（リポソーム粉は防湿徹底）", "intakeRule": "脂溶性のため昼食時（脂質・オメガ3と同時）に摂取。覚醒作用が出ることがあるため就寝前は避ける。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "回分", "purchaseHistory": []}, {"id": "func_omega3", "nameJa": "オメガ3（Time Echo rTG型フィッシュオイル等）", "nameZh": "rTG鱼油（Omega-3 EPA/DHA）", "nameEn": "rTG Omega-3 Fish Oil", "category": "functional", "status": "active", "form": "高純度rTG型（再エステル化トリグリセリド）", "description": "EPA・DHAを高濃度に含む必須脂肪酸。EE型より吸収率・安定性に優れたrTG型を採用。抗炎症作用、筋肉痛軽減、心血管保護、脳機能サポートに働く。さらに脂溶性ビタミン（D3・K2）やCoQ10の吸収キャリアとしても機能する。", "rda": "目安: EPA+DHA合計 1,500〜3,000 mg/日", "storage": "冷暗所または冷蔵・遮光（酸化防止）", "intakeRule": "食後（昼食・夕食）に摂取。D3・Super K・CoQ10と同時摂取で相乗効果。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 2, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "func_creatine", "nameJa": "クレアチンモノハイドレート", "nameZh": "一水肌酸", "nameEn": "Creatine Monohydrate", "category": "functional", "status": "active", "form": "クレアチン一水和物（マイクロナイズド粉末）", "description": "最もエビデンスが豊富なエルゴジェニックエイド。筋細胞内のクレアチンリン酸貯蔵量を増やし、高強度トレーニング時のATP再合成を加速して挙上重量・レップ数・筋肥大を底上げする。近年は脳の認知疲労軽減効果も注目されている。", "rda": "目安: 5 g/日（毎日継続して体内飽和維持）", "storage": "常温・防湿", "intakeRule": "タイミングより毎日継続が最重要。糖質（マルトデキストリン）やプロテインと同時摂取するとインスリン作用で筋取り込みが向上。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_beta_alanine", "nameJa": "β-アラニン", "nameZh": "β-丙氨酸", "nameEn": "Beta-Alanine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "筋細胞内でヒスチジンと結合し「カルノシン」を合成。高レップ筋トレ（15〜20回やドロップセット）やバドミントンの連続ラリー時に蓄積する水素イオン（酸性化）を緩衝し、筋持久力と粘りを高める。摂取後のピリピリ感（パレステジア）は無害な神経反応。", "rda": "目安: 3.2〜6.4 g/日（毎日継続で筋内カルノシン蓄積）", "storage": "常温・防湿", "intakeRule": "プレワークアウト（トレ30〜45分前）。ピリピリ感が強い場合は分割摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 3.2, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_citrulline", "nameJa": "L-シトルリン", "nameZh": "L-瓜氨酸", "nameEn": "L-Citrulline", "category": "functional", "status": "active", "form": "フリーフォームL-シトルリン粉末", "description": "腎臓でアルギニンへ変換され一酸化窒素（NO）産生を強力に促進。血管拡張による血流増加・強烈なパンプ感、アンモニア解毒による疲労軽減に働く。アルギニン単体より小腸での分解を受けにくく血中アルギニン上昇効率が高い。", "rda": "目安: 4〜8 g/回（プレワークアウト）", "storage": "常温・防湿", "intakeRule": "筋トレ・バドミントン開始の30〜45分前に摂取。L-アルギニン・タウリンとの組み合わせでNO・パンプ相乗効果。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "dosePerTime": 6, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_arginine", "nameJa": "L-アルギニン", "nameZh": "L-精氨酸", "nameEn": "L-Arginine", "category": "functional", "status": "active", "form": "フリーフォーム粉末（強アルカリ性）", "description": "一酸化窒素（NO）の直接前駆体であり成長ホルモン分泌補助にも関与。L-シトルリンと併用することで、即効性（アルギニン）＋持続性（シトルリン）のダブルNOブーストを実現する。", "rda": "目安: 2〜3 g/回", "storage": "常温・防湿", "intakeRule": "強アルカリ性のため必ずクエン酸で中和して飲用すると胃腸に優しく味も改善。トレ30〜45分前。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 2, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_taurine", "nameJa": "タウリン", "nameZh": "牛磺酸", "nameEn": "Taurine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "筋細胞の浸透圧調整・水分保持、カルシウムイオン制御による筋収縮効率化、痙攣予防、胆汁酸抱合（脂質代謝・肝保護）に働く含硫アミノ酸様物質。β-アラニン長期摂取時のタウリン枯渇防止にも重要。", "rda": "目安: 1〜3 g/回", "storage": "常温・防湿", "intakeRule": "プレワークアウト（トレ30〜45分前）またはイントラワークアウト。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 2, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_tyrosine", "nameJa": "L-チロシン", "nameZh": "L-酪氨酸", "nameEn": "L-Tyrosine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "ドーパミン、ノルアドレナリン、アドレナリンといったカテコールアミン系神経伝達物質の前駆体。高強度トレーニングやストレス環境下での集中力・モチベーション・反応速度の低下を防ぐ。", "rda": "目安: 1〜2 g/回", "storage": "常温・防湿", "intakeRule": "空腹時〜トレ30〜45分前に摂取すると脳内移行率が高い。夜遅くの摂取は入眠を妨げるため注意。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 1.5, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_eaa", "nameJa": "EAA（GAT Sport Flexx EAAs等）", "nameZh": "必需氨基酸（EAA）", "nameEn": "Essential Amino Acids (Flexx EAAs)", "category": "functional", "status": "active", "form": "必須アミノ酸9種＋電解質ブレンド", "description": "消化不要で速やかに血中アミノ酸濃度を高める必須アミノ酸ミックス。トレーニング中の筋分解（カタボリズム）抑制と筋タンパク合成（mTOR活性化）維持に最適。", "rda": "目安: 1スクープ（約10〜12g）/トレ中", "storage": "常温・防湿", "intakeRule": "イントラワークアウト（トレ中）にマルトデキストリン・クエン酸等と混ぜてこまめに飲用。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 30, "dosePerTime": 1, "timesPerDay": 1, "unit": "スクープ", "purchaseHistory": []}, {"id": "func_wpi", "nameJa": "WPIホエイプロテイン", "nameZh": "分离乳清蛋白（WPI）", "nameEn": "Whey Protein Isolate (WPI)", "category": "functional", "status": "active", "form": "乳糖・脂質除去 高純度ホエイ分離タンパク", "description": "タンパク質含有率約90%・乳糖ほぼゼロで吸収が極めて速いプロテイン。1日タンパク質目標（体重×2.2g≒165g）を安定して達成するための主力。", "rda": "目安: 1回25〜35 g（1日1〜3回）", "storage": "常温・防湿", "intakeRule": "ポストワークアウト（トレ直後）や間食・朝（糖質なし）に水で摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 30, "dosePerTime": 30, "timesPerDay": 2, "unit": "g", "purchaseHistory": []}, {"id": "func_glutamine", "nameJa": "L-グルタミン", "nameZh": "L-谷氨酰胺", "nameEn": "L-Glutamine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "体内で最も多い非必須アミノ酸だが、ハードな筋トレやバドミントン後は急速に消費される。免疫細胞および小腸粘膜細胞の主要エネルギー源となり、ハードワーク後の風邪予防・腸管バリア修復・筋分解抑制に働く。", "rda": "目安: 5 g/回", "storage": "常温・防湿", "intakeRule": "ポストワークアウト（トレ直後）または就寝前に冷水・常温水で摂取（熱湯NG）。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_hmb", "nameJa": "HMBカルシウム", "nameZh": "HMB钙", "nameEn": "HMB Calcium", "category": "functional", "status": "active", "form": "β-ヒドロキシ-β-メチル酪酸カルシウム", "description": "ロイシンの代謝産物。筋タンパク分解経路（ユビキチン・プロテアソーム系）を強力に抑制し、高強度トレーニング時の筋損傷軽減と回復促進に働く。", "rda": "目安: 3 g/日（1g×3回 または トレ前後）", "storage": "常温・防湿", "intakeRule": "プレワークアウト（トレ30〜45分前）や食後に摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 100, "dosePerTime": 1.5, "timesPerDay": 2, "unit": "g", "purchaseHistory": []}, {"id": "func_malto", "nameJa": "マルトデキストリン", "nameZh": "麦芽糊精", "nameEn": "Maltodextrin", "category": "functional", "status": "active", "form": "高GIデンプン分解糖質粉末", "description": "吸収が速く甘さ控えめな複合糖質。日中の眠気を防ぐため朝は糖質を控え、トレーニング前後・トレ中に集中投入することで筋グリコーゲン供給、パフォーマンス維持、筋分解抑制を効率化する。", "rda": "目安: 30〜50 g/トレ", "storage": "常温・防湿", "intakeRule": "イントラワークアウト（EAAと混合）またはポストワークアウト（WPI・クレアチンと混合）。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 40, "dosePerTime": 40, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_citric", "nameJa": "クエン酸", "nameZh": "柠檬酸", "nameEn": "Citric Acid", "category": "functional", "status": "active", "form": "無水クエン酸粉末", "description": "クエン酸回路（TCAサイクル）のエネルギー代謝サポート、乳酸・疲労回復補助、キレート作用によるミネラル吸収促進。さらに強アルカリ性のL-アルギニン粉末を中和して飲みやすくする必須調整剤。", "rda": "目安: 2〜5 g/回", "storage": "常温・防湿", "intakeRule": "プレワークアウト（アルギニンと1:1目安で中和）やイントラドリンクに混合。歯のエナメル質保護のため飲用後は口をゆすぐと良い。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 150, "dosePerTime": 3, "timesPerDay": 1, "unit": "g", "purchaseHistory": []}, {"id": "func_theanine", "nameJa": "L-テアニン", "nameZh": "L-茶氨酸", "nameEn": "L-Theanine", "category": "functional", "status": "active", "form": "L-テアニン（Suntheanine等）", "description": "緑茶に含まれるアミノ酸。脳内α波を増加させ、GABA・セロトニン・ドーパミンバランスを整えることで、日中の眠気を起こさずにストレスを緩和し、就寝前は入眠と睡眠の質を高める。", "rda": "目安: 200〜400 mg/回", "storage": "常温・防湿", "intakeRule": "就寝30〜60分前にL-スレオニン酸Mg・アピゲニンと同時摂取で睡眠の質を多角的に向上。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "func_apigenin", "nameJa": "アピゲニン", "nameZh": "芹菜素", "nameEn": "Apigenin", "category": "functional", "status": "active", "form": "カモミール／パセリ由来フラボノイド", "description": "カモミールに含まれる天然フラボノイド。脳内のベンゾジアゼピン受容体（GABA-A）に穏やかに作用して副交感神経を優位にし、自然な入眠をサポート。抗炎症作用やCD38阻害（NAD+保護）も研究されている。", "rda": "目安: 50 mg/回", "storage": "常温・遮光", "intakeRule": "就寝30〜60分前。グリシン酸Mg・L-スレオニン酸Mg・L-テアニンとの相乗効果が高い。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 90, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "func_melatonin", "nameJa": "メラトニン", "nameZh": "褪黑素", "nameEn": "Melatonin", "category": "functional", "status": "active", "form": "即放性 / 徐放性（低用量0.3〜3mg推奨）", "description": "松果体から分泌される概日リズム（体内時計）調整ホルモンかつ強力な抗酸化物質。入眠潜時の短縮、時差ボケ・出張時のリズム調整に有効。高用量よりも低用量（0.3〜1mg〜3mg）の方が翌朝の眠気残り（ハングオーバー）が少ない。", "rda": "目安: 0.3〜3 mg/回", "storage": "常温・遮光", "intakeRule": "就寝30〜60分前。必要に応じてスポット使用または低用量運用。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "func_uc2", "nameJa": "UC-II（非変性II型コラーゲン）", "nameZh": "非变性二型胶原蛋白（UC-II）", "nameEn": "UC-II (Undenatured Type II Collagen)", "category": "functional", "status": "active", "form": "非変性II型コラーゲン 40mg", "description": "通常の加水分解コラーゲンとは異なり、三重らせん構造を保ったまま小腸のパイエル板に作用（経口免疫寛容）することで、関節軟骨に対する過剰な炎症・分解反応を抑える。筋トレやバドミントンの膝・肩・肘関節保護に極めて有効。", "rda": "目安: 40 mg（1粒）/日", "storage": "常温・防湿", "intakeRule": "就寝前の空腹時が推奨。ビタミンCやMSMと併用すると関節・軟骨の修復サイクルを強力にサポート。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "purchaseHistory": []}, {"id": "func_msm", "nameJa": "MSM（メチルスルフォニルメタン）", "nameZh": "二甲基砜（MSM）", "nameEn": "MSM (Methylsulfonylmethane)", "category": "functional", "status": "active", "form": "OptiMSM等の高純度有機硫黄化合物", "description": "軟骨・腱・靭帯・コラーゲン・ケラチンの構成要素となる有機硫黄を供給。抗炎症作用と抗酸化作用により、関節の違和感軽減やハードトレーニング後の筋損傷・筋肉痛の回復を早める。", "rda": "目安: 1,500〜3,000 mg/日", "storage": "常温・防湿", "intakeRule": "食後（昼・夕）に摂取。ビタミンC・UC-IIとの関節ケア相乗効果が高い。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "dosePerTime": 1, "timesPerDay": 2, "unit": "粒", "purchaseHistory": []}, {"id": "func_hepalyse", "nameJa": "ヘパリーゼ（肝臓水解物）", "nameZh": "肝水解物（Hepalyse）", "nameEn": "Liver Hydrolysate (Hepalyse)", "category": "functional", "status": "active", "form": "肝臓水解物＋イノシトール＋ビタミンB2/E", "description": "天然レバーを消化吸収しやすいアミノ酸・ペプチドへ分解した肝臓水解物。飲酒時のアルコール代謝・肝臓保護、二日酔い対策、肉体疲労時の滋養強壮に活躍。", "rda": "目安: 製品推奨量（飲酒前後・疲労時）", "storage": "常温・防湿", "intakeRule": "飲酒前（夕食時）または飲酒後・就寝前に水で摂取。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "dosePerTime": 3, "timesPerDay": 1, "unit": "錠", "purchaseHistory": []}];
-const DEFAULT_SCHEDULE = [{"id": "sch_1", "slot": "wake", "subSlot": "", "suppId": "bac_subtilis", "doseText": "1包/粒", "mode": "all", "note": "冷水/常温水で"}, {"id": "sch_2", "slot": "wake", "subSlot": "", "suppId": "bac_butyricum", "doseText": "1包/粒", "mode": "all", "note": "冷水/常温水で"}, {"id": "sch_3", "slot": "wake", "subSlot": "", "suppId": "bac_lactis", "doseText": "1包/粒", "mode": "all", "note": "冷蔵・冷水厳守"}, {"id": "sch_4", "slot": "wake", "subSlot": "", "suppId": "bac_longum", "doseText": "1包/粒", "mode": "all", "note": "冷蔵・冷水厳守"}, {"id": "sch_5", "slot": "wake", "subSlot": "", "suppId": "pre_inulin", "doseText": "5g", "mode": "all", "note": "菌のエサ（シンバイオティクス）"}, {"id": "sch_6", "slot": "wake", "subSlot": "", "suppId": "pre_dextrin", "doseText": "5g", "mode": "all", "note": "水溶性食物繊維"}, {"id": "sch_7", "slot": "wake", "subSlot": "", "suppId": "func_creatine", "doseText": "5g", "mode": "all", "note": "毎日継続"}, {"id": "sch_8", "slot": "lunch", "subSlot": "", "suppId": "vit_twoperday", "doseText": "1粒", "mode": "all", "note": "食後"}, {"id": "sch_9", "slot": "lunch", "subSlot": "", "suppId": "vit_d3", "doseText": "1粒", "mode": "all", "note": "脂溶性・食後"}, {"id": "sch_10", "slot": "lunch", "subSlot": "", "suppId": "vit_superk", "doseText": "1粒", "mode": "all", "note": "D3とセット"}, {"id": "sch_11", "slot": "lunch", "subSlot": "", "suppId": "func_omega3", "doseText": "2粒", "mode": "all", "note": "脂溶性ビタミンの吸収補助"}, {"id": "sch_12", "slot": "lunch", "subSlot": "", "suppId": "func_coq10", "doseText": "1回分", "mode": "all", "note": "食後・脂質と同時"}, {"id": "sch_13", "slot": "lunch", "subSlot": "", "suppId": "min_copper", "doseText": "1粒（週1-2回）", "mode": "all", "note": "亜鉛と時間を分離"}, {"id": "sch_14", "slot": "dinner", "subSlot": "", "suppId": "vit_twoperday", "doseText": "1粒", "mode": "all", "note": "食後"}, {"id": "sch_15", "slot": "dinner", "subSlot": "", "suppId": "vit_c", "doseText": "1,000mg", "mode": "all", "note": "食後"}, {"id": "sch_16", "slot": "dinner", "subSlot": "", "suppId": "min_zinc", "doseText": "1粒", "mode": "all", "note": "食後（銅と分離）"}, {"id": "sch_17", "slot": "dinner", "subSlot": "", "suppId": "func_msm", "doseText": "1粒", "mode": "all", "note": "食後"}, {"id": "sch_18", "slot": "workout", "subSlot": "pre", "suppId": "func_citrulline", "doseText": "6g", "mode": "workout", "note": "30-45分前"}, {"id": "sch_19", "slot": "workout", "subSlot": "pre", "suppId": "func_arginine", "doseText": "2g", "mode": "workout", "note": "クエン酸で中和"}, {"id": "sch_20", "slot": "workout", "subSlot": "pre", "suppId": "func_citric", "doseText": "3g", "mode": "workout", "note": "アルギニン中和"}, {"id": "sch_21", "slot": "workout", "subSlot": "pre", "suppId": "func_beta_alanine", "doseText": "3.2g", "mode": "workout", "note": "30-45分前"}, {"id": "sch_22", "slot": "workout", "subSlot": "pre", "suppId": "func_taurine", "doseText": "2g", "mode": "workout", "note": "30-45分前"}, {"id": "sch_23", "slot": "workout", "subSlot": "pre", "suppId": "func_tyrosine", "doseText": "1.5g", "mode": "workout", "note": "集中力サポート"}, {"id": "sch_24", "slot": "workout", "subSlot": "intra", "suppId": "func_eaa", "doseText": "1スクープ", "mode": "workout", "note": "トレ中ドリンク"}, {"id": "sch_25", "slot": "workout", "subSlot": "intra", "suppId": "func_malto", "doseText": "40g", "mode": "workout", "note": "EAAと混合"}, {"id": "sch_26", "slot": "workout", "subSlot": "post", "suppId": "func_wpi", "doseText": "30g", "mode": "workout", "note": "トレ直後"}, {"id": "sch_27", "slot": "workout", "subSlot": "post", "suppId": "func_glutamine", "doseText": "5g", "mode": "workout", "note": "免疫・回復"}, {"id": "sch_28", "slot": "bed", "subSlot": "", "suppId": "min_mg_gly", "doseText": "2粒", "mode": "all", "note": "就寝30-60分前"}, {"id": "sch_29", "slot": "bed", "subSlot": "", "suppId": "min_mg_threonate", "doseText": "2粒", "mode": "all", "note": "脳内Mg・深い睡眠"}, {"id": "sch_30", "slot": "bed", "subSlot": "", "suppId": "func_theanine", "doseText": "200mg", "mode": "all", "note": "リラックス・α波"}, {"id": "sch_31", "slot": "bed", "subSlot": "", "suppId": "func_apigenin", "doseText": "50mg", "mode": "all", "note": "副交感神経優位"}, {"id": "sch_32", "slot": "bed", "subSlot": "", "suppId": "func_uc2", "doseText": "1粒(40mg)", "mode": "all", "note": "空腹時推奨・関節ケア"}];
+const NUTRIENT_DEFS = [{"key": "vitD", "label": "ビタミンD", "unit": "IU", "rda": 800, "target": 2000, "ul": 4000, "note": "日照不足時は2000〜5000IU運用も一般的（日本UL:4000IU）"}, {"key": "vitC", "label": "ビタミンC", "unit": "mg", "rda": 100, "target": 1000, "ul": 2000, "note": "水溶性。分割摂取推奨（UL:2000mg目安）"}, {"key": "vitK", "label": "ビタミンK (K1/K2)", "unit": "mcg", "rda": 150, "target": 150, "ul": null, "note": "耐容上限量なし（抗凝固薬服用時のみ医師相談）"}, {"key": "folate", "label": "葉酸 (B9)", "unit": "mcg", "rda": 240, "target": 400, "ul": 1000, "note": "マルチビタミン含有量との重複に注意"}, {"key": "vitB6", "label": "ビタミンB6", "unit": "mg", "rda": 1.4, "target": 10, "ul": 60, "note": "Two-Per-Day等は高配合のため長期過剰(UL:60〜100mg)に注意"}, {"key": "mg", "label": "マグネシウム(元素)", "unit": "mg", "rda": 370, "target": 370, "ul": 700, "note": "サプリ単体目安350〜500mg（キレート型は胃腸耐性高め）"}, {"key": "zinc", "label": "亜鉛", "unit": "mg", "rda": 11, "target": 25, "ul": 40, "note": "高用量継続時は銅との比率(10〜15:1)を必ず管理"}, {"key": "copper", "label": "銅", "unit": "mg", "rda": 0.9, "target": 1.5, "ul": 10, "note": "亜鉛による吸収阻害を防ぐため別スロット・週数回運用推奨"}, {"key": "iron", "label": "鉄", "unit": "mg", "rda": 7.5, "target": 7.5, "ul": 45, "note": "成人男性は過剰蓄積に注意"}, {"key": "calcium", "label": "カルシウム", "unit": "mg", "rda": 750, "target": 750, "ul": 2500, "note": "食事由来を基本とし、Mg・D3・K2とバランスを取る"}, {"key": "potassium", "label": "カリウム", "unit": "mg", "rda": 3000, "target": 3000, "ul": null, "note": "発汗時は食事と合わせて積極補給"}, {"key": "epaDha", "label": "オメガ3 (EPA+DHA)", "unit": "mg", "rda": 1000, "target": 2000, "ul": 3000, "note": "抗炎症・脂溶性ビタミン吸収補助"}];
+const MASTER_DB = [{"id": "vit_twoperday", "nameJa": "マルチビタミン＆ミネラル（Two-Per-Day等）", "nameZh": "综合维生素（每日两粒）", "nameEn": "Multivitamin (Two-Per-Day)", "category": "vitamin", "status": "active", "form": "活性型ビタミンB群・高用量マルチ", "description": "日々の基礎栄養を底上げするベースサプリメント。Life Extension Two-Per-Dayなどは活性型B群（メチルコバラミン・P-5-P・メチル葉酸）やセレン・亜鉛などが高配合されているため、単体サプリ（特に亜鉛・ビタミンD・葉酸・B6）との成分重複の基準点として管理することが重要。", "rda": "目安: 1〜2粒/日（食後分割推奨）", "storage": "常温・防湿・遮光", "intakeRule": "脂溶性ビタミンを含むため必ず食後（脂質あり）に摂取。昼・夕に分けると血中濃度が安定。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 2, "unit": "粒", "nutrients": {"vitD": 1000, "vitC": 235, "folate": 340, "vitB6": 37.5, "mg": 50, "zinc": 12.5}, "purchaseHistory": []}, {"id": "vit_superk", "nameJa": "ビタミンK複合（Super K：K1/MK-4/MK-7）", "nameZh": "超级维生素K（K1/MK-4/MK-7）", "nameEn": "Vitamin K Complex (Super K)", "category": "vitamin", "status": "active", "form": "フィトナジオン(K1) + メナキノン-4(MK-4) + メナキノン-7(MK-7)", "description": "ビタミンD3によって腸管から吸収されたカルシウムを、骨基質（オステオカルシン）へ適切に沈着させ、血管や軟部組織の石灰化を防ぐ必須脂溶性ビタミン。即効性のMK-4と血中半減期が長いMK-7の両方を含む複合型が理想的。", "rda": "目安: 1粒/日（MK-7 90〜180mcg等）", "storage": "常温・遮光", "intakeRule": "脂溶性のため脂質を含む食事（昼食または夕食）の直後に摂取。ビタミンD3・オメガ3との同時摂取が最適。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 90, "stockRemaining": 90, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"vitK": 2600}, "purchaseHistory": []}, {"id": "vit_d3", "nameJa": "ビタミンD3", "nameZh": "维生素D3", "nameEn": "Vitamin D3 (Cholecalciferol)", "category": "vitamin", "status": "active", "form": "コレカルシフェロール（オイルソフトジェル）", "description": "カルシウム吸収促進、免疫調整、筋力維持、テストステロン合成サポートに関わる脂溶性ホルモン様ビタミン。体内での活性化にはマグネシウムが補因子として必須であり、カルシウム代謝の安全性確保のためビタミンK2とセットでの運用が基本。", "rda": "目安: 2,000〜5,000 IU/日（UL: 4,000〜10,000 IU）", "storage": "常温・遮光", "intakeRule": "脂溶性のため脂質のある食事（昼食推奨）と一緒に摂取。夜遅くに摂るとメラトニン分泌に影響する説があるため日中推奨。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"vitD": 2000}, "purchaseHistory": []}, {"id": "vit_c", "nameJa": "ビタミンC（アスコルビン酸）", "nameZh": "维生素C（抗坏血酸）", "nameEn": "Vitamin C (Ascorbic Acid)", "category": "vitamin", "status": "active", "form": "L-アスコルビン酸（水溶性・粉末/カプセル/タイムリリース）", "description": "強力な水溶性抗酸化物質であり、コラーゲン合成（関節・腱・皮膚の修復）、副腎疲労ケア、免疫機能、非ヘム鉄の還元吸収促進に不可欠。血中半減期が短いため、1回大量よりも複数回に分けて摂取する方が利用効率が高い。", "rda": "目安: 500〜2,000 mg/日（分割摂取推奨）", "storage": "常温・防湿・遮光", "intakeRule": "水溶性。食後に分服すると胃への刺激が少なく吸収率も高い。UC-II（コラーゲン）や鉄との相乗効果が高い。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 100, "stockRemaining": 100, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"vitC": 1000}, "purchaseHistory": []}, {"id": "vit_folate", "nameJa": "葉酸（ビタミンB9）", "nameZh": "叶酸", "nameEn": "Folic Acid / Methylfolate (Vitamin B9)", "category": "vitamin", "status": "reference", "form": "葉酸 / L-5-メチルテトラヒドロ葉酸（活性型）", "description": "DNA合成、赤血球の産生（造血）、ホモシステイン代謝（心血管保護）に不可欠な水溶性ビタミン。ビタミンB12と協調して働く。マルチビタミンに十分量含まれている場合が多いため、単体追加時は合計量を確認すること。", "rda": "RDA: 240〜400 mcg / UL: 1,000 mcg", "storage": "常温・遮光", "intakeRule": "水溶性。食後または鉄・ビタミンB12と同時摂取で造血サポート効率アップ。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"folate": 400}, "purchaseHistory": []}, {"id": "min_mg_gly", "nameJa": "グリシン酸マグネシウム", "nameZh": "甘氨酸镁", "nameEn": "Magnesium Glycinate (Bisglycinate)", "category": "mineral", "status": "active", "form": "ビスグリシン酸キレート形態", "description": "アミノ酸のグリシンと結合させた高吸収キレート型マグネシウム。酸化マグネシウムのような下剤作用（浸透圧性下痢）が極めて少なく胃腸に優しい。グリシン自体にも深部体温低下・入眠促進作用があるため、就寝前のリラックスと筋弛緩に最適。", "rda": "RDA: 350〜420 mg/日（元素Mg換算）", "storage": "常温・防湿", "intakeRule": "就寝30〜60分前が最適。カフェインとの同時摂取は排泄を増やすため避ける。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 2, "timesPerDay": 1, "unit": "粒", "nutrients": {"mg": 100}, "purchaseHistory": []}, {"id": "min_mg_threonate", "nameJa": "L-スレオニン酸マグネシウム", "nameZh": "L-苏糖酸镁", "nameEn": "Magnesium L-Threonate (Magtein)", "category": "mineral", "status": "active", "form": "L-スレオニン酸塩（Magtein特許形態等）", "description": "MITの研究で開発された、血液脳関門（BBB）を効率よく通過し脳内マグネシウム濃度を高められる特殊形態。シナプス密度の維持、記憶力・認知機能、睡眠の質（深いノンレム睡眠・中途覚醒の軽減）向上に特化。元素Mg含有量は少なめなのでグリシン酸Mgとの併用が効果的。", "rda": "目安: 化合物として1,000〜2,000 mg/日（元素Mg 72〜144 mg）", "storage": "常温・防湿", "intakeRule": "就寝前（または日中1粒＋就寝前2粒）。L-テアニン・アピゲニンとの睡眠スタック相乗効果が高い。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 90, "stockRemaining": 90, "reorderDays": 14, "dosePerTime": 2, "timesPerDay": 1, "unit": "粒", "nutrients": {"mg": 48}, "purchaseHistory": []}, {"id": "min_mg_oxide", "nameJa": "酸化／炭酸マグネシウム（比較参照用）", "nameZh": "氧化镁／碳酸镁", "nameEn": "Magnesium Oxide / Carbonate", "category": "mineral", "status": "reference", "form": "無機塩（低吸収）", "description": "安価なマルチビタミンや便秘薬によく使われる無機マグネシウム。元素重量比は高いものの生体吸収率は約4%前後と非常に低く、腸内に水分を引き込んで軟便・下痢を起こしやすい。マルチビタミン記載のMg量を過信しないための比較参照データ。", "rda": "参照用（単体補給にはキレート型推奨）", "storage": "常温", "intakeRule": "便秘対策以外での積極摂取は非推奨。", "shop": "その他", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"mg": 250}, "purchaseHistory": []}, {"id": "min_zinc", "nameJa": "亜鉛（キレート／ピコリン酸／グルコン酸）", "nameZh": "锌（螯合锌／吡啶甲酸锌）", "nameEn": "Zinc (Chelated / Picolinate)", "category": "mineral", "status": "active", "form": "ピコリン酸亜鉛 / ビスグリシン酸亜鉛", "description": "300種以上の酵素の補因子。テストステロン合成、タンパク質合成、免疫応答、粘膜・皮膚の修復に不可欠。ただし1日30〜50mg以上の継続摂取は腸管のメタロチオネインを誘導し銅の吸収を阻害するため、必ず銅とのバランス（亜鉛10〜15：銅1）を管理すること。", "rda": "RDA: 11 mg / 目標: 15〜30 mg / UL: 40 mg", "storage": "常温・防湿", "intakeRule": "空腹時は吐き気を起こしやすいため食後（夕食推奨）に摂取。銅・カルシウム・鉄・コーヒーとは時間帯を分離。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"zinc": 15}, "purchaseHistory": []}, {"id": "min_copper", "nameJa": "キレート銅（Swanson Albion等）", "nameZh": "螯合铜", "nameEn": "Chelated Copper (Albion TRAACS)", "category": "mineral", "status": "active", "form": "ビスグリシン酸銅（Albionキレート）", "description": "赤血球形成、鉄の運搬、コラーゲン架橋、抗酸化酵素（SOD）の活性に必須の微量ミネラル。亜鉛を高用量で継続摂取している場合、二次的な銅欠乏（貧血・白血球減少・疲労感）を防ぐために週数回またはバランス量で補う。", "rda": "RDA: 0.9 mg / UL: 10 mg（亜鉛15に対し銅1目安）", "storage": "常温・防湿", "intakeRule": "亜鉛と同時摂取すると吸収競合するため、亜鉛と別の時間帯（例：昼食時、または週1〜2回のサイクル摂取）に配置。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 0.3, "unit": "粒", "nutrients": {"copper": 2}, "purchaseHistory": []}, {"id": "min_iron", "nameJa": "鉄（ヘム鉄／キレート鉄）", "nameZh": "铁（螯合铁／血红素铁）", "nameEn": "Iron (Bisglycinate / Heme)", "category": "mineral", "status": "reference", "form": "ビスグリシン酸鉄（フェロケル）等", "description": "ヘモグロビン・ミオグロビンの構成要素で酸素運搬とミトコンドリアのエネルギー産生に必須。成人男性は過剰蓄積（フェリチン過多による酸化ストレス）リスクがあるため、血液検査値を確認した上で必要な場合のみ摂取する。", "rda": "RDA(男性): 7.5〜8 mg / UL: 45 mg", "storage": "常温・防湿", "intakeRule": "ビタミンCと同時摂取で吸収率大幅アップ。コーヒー・緑茶（タンニン）やカルシウムとは最低1時間空ける。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"iron": 18}, "purchaseHistory": []}, {"id": "min_calcium", "nameJa": "カルシウム", "nameZh": "钙", "nameEn": "Calcium (Citrate / Malate)", "category": "mineral", "status": "reference", "form": "クエン酸カルシウム / リンゴ酸カルシウム", "description": "骨・歯の形成だけでなく、筋収縮のトリガーや神経伝達に不可欠。サプリでの過剰単体摂取は血管石灰化リスクが議論されているため、食事由来を基本とし、摂る場合も必ずマグネシウム・ビタミンD3・K2とバランスを取る。", "rda": "RDA: 750〜1,000 mg / UL: 2,500 mg", "storage": "常温・防湿", "intakeRule": "亜鉛・鉄の吸収を阻害するため同時摂取を避ける。1回500mg以下に分けると吸収が良い。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"calcium": 250}, "purchaseHistory": []}, {"id": "min_potassium", "nameJa": "カリウム", "nameZh": "钾", "nameEn": "Potassium (Citrate / Gluconate)", "category": "mineral", "status": "reference", "form": "クエン酸カリウム / グルコン酸カリウム", "description": "細胞内液の主要陽イオン。ナトリウム排出による血圧・むくみ調整、発汗が多いスポーツ（バドミントン等）や筋トレ時の筋痙攣予防に重要。サプリ1粒あたりの上限規制（99mg等）があるため、食事（アボカド・バナナ・海藻・野菜）と組み合わせて補う。", "rda": "目安: 3,000〜3,400 mg/日（食事合計）", "storage": "常温・防湿", "intakeRule": "胃粘膜刺激を避けるため食後または十分な水と一緒に摂取。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 100, "stockRemaining": 100, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {"potassium": 99}, "purchaseHistory": []}, {"id": "bac_subtilis", "nameJa": "枯草菌（納豆菌・バチルス菌）", "nameZh": "枯草芽孢杆菌", "nameEn": "Bacillus subtilis", "category": "bacteria", "status": "active", "form": "芽胞形成菌（常温安定）", "description": "強固な芽胞を形成するため熱・胃酸・胆汁酸に極めて強く、生きたまま腸まで到達する好気性菌。腸管内で酸素を消費して嫌気環境を作り出すことで、偏性嫌気性の酪酸菌やビフィズス菌が定着・増殖しやすい土壌を整える「先遣隊」の役割を果たす。", "rda": "目安: 製品推奨量（数億〜数十億CFU）", "storage": "常温保存可・防湿", "intakeRule": "起床時または食後に水で摂取。酪酸菌・ビフィズス菌・プレバイオティクスとの同時摂取で強力な相乗効果。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "nutrients": {}, "purchaseHistory": []}, {"id": "bac_butyricum", "nameJa": "酪酸菌", "nameZh": "丁酸梭菌", "nameEn": "Clostridium butyricum", "category": "bacteria", "status": "active", "form": "芽胞形成・偏性嫌気性菌（宮入菌等）", "description": "芽胞を持つため胃酸に負けず大腸まで生きたまま届き、水溶性食物繊維を発酵して「酪酸（短鎖脂肪酸）」を産生する。酪酸は大腸上皮細胞の主要なエネルギー源となり、腸管バリア機能（タイトジャンクション）強化、抗炎症（制御性T細胞誘導）、便通改善に貢献。", "rda": "目安: 製品推奨量", "storage": "常温保存可・防湿", "intakeRule": "起床時または食後。イヌリン・難消化性デキストリンをエサとして同時摂取すると酪酸産生量が飛躍的に高まる。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "nutrients": {}, "purchaseHistory": []}, {"id": "bac_lactis", "nameJa": "ビフィズス菌（ラクティス菌）", "nameZh": "乳双歧杆菌", "nameEn": "Bifidobacterium animalis subsp. lactis", "category": "bacteria", "status": "active", "form": "生菌（HN019 / BB-12 / Bi-07等の菌株）", "description": "耐酸性・酸素耐性が比較的高いビフィズス菌の代表種。腸管通過時間の短縮（便通改善）、NK細胞活性などの免疫調整、粘膜防御に優れたエビデンスを持つ。生菌であるため熱と湿気に弱く、保管と摂取時の水温管理が重要。", "rda": "目安: 50億〜200億 CFU/日", "storage": "要冷蔵（2〜8℃）・防湿", "intakeRule": "必ず冷水または常温水で摂取（熱い飲み物・コーヒー厳禁）。起床時の水と同時、または食後が推奨。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "nutrients": {}, "purchaseHistory": []}, {"id": "bac_longum", "nameJa": "ビフィズス菌（ロンガム菌）", "nameZh": "长双歧杆菌", "nameEn": "Bifidobacterium longum", "category": "bacteria", "status": "active", "form": "ヒト由来生菌（BB536 / 35624等の菌株）", "description": "ヒトの腸内に広く常在する代表的なビフィズス菌。酢酸と乳酸を産生して腸内を弱酸性に保ち、悪玉菌の増殖を抑制。腸脳相関によるストレス軽減、花粉症・アレルギー緩和、腸管バリア保護にも高い評価を持つ。", "rda": "目安: 50億〜200億 CFU/日", "storage": "要冷蔵（2〜8℃）・防湿", "intakeRule": "冷水または常温水で摂取（熱い飲料厳禁）。枯草菌・酪酸菌・ラクティス菌・イヌリンとのシンバイオティクス運用が理想。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "包/粒", "nutrients": {}, "purchaseHistory": []}, {"id": "pre_inulin", "nameJa": "イヌリン", "nameZh": "菊粉", "nameEn": "Inulin", "category": "bacteria", "status": "active", "form": "水溶性食物繊維（チコリ・菊芋由来プレバイオティクス）", "description": "消化酵素で分解されず大腸まで届き、ビフィズス菌や酪酸菌の最良のエサ（発酵基質）となるプレバイオティクス。短鎖脂肪酸の産生を強力に促す。発酵性が高いため、初回から大量に摂るとガス・腹部膨満が出やすく、少量（2〜3g）から段階的に慣らすのがコツ。", "rda": "目安: 3〜10 g/日", "storage": "常温・厳重防湿（吸湿固結注意）", "intakeRule": "起床時のプロバイオティクス4菌種と同時に水へ溶かして摂取するとシンバイオティクス効果が最大化。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 500, "stockRemaining": 500, "reorderDays": 14, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "pre_dextrin", "nameJa": "難消化性デキストリン", "nameZh": "抗性糊精", "nameEn": "Indigestible Dextrin (Resistant Maltodextrin)", "category": "bacteria", "status": "active", "form": "水溶性食物繊維（トウモロコシ由来）", "description": "無味無臭で溶けやすい水溶性食物繊維。イヌリンに比べて発酵スピードが穏やかでガスが発生しにくく、食後血糖値の急上昇抑制、中性脂肪吸収緩和、便のかさ増し、善玉菌の穏やかなエサとして幅広く活用できる。", "rda": "目安: 5〜15 g/日", "storage": "常温・防湿", "intakeRule": "起床時の菌スタックや、糖質を含む食事（昼食・夕食）の飲み物に混ぜて摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 500, "stockRemaining": 500, "reorderDays": 14, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "pre_ebios", "nameJa": "乾燥酵母（エビオス錠等）", "nameZh": "啤酒酵母（爱表斯）", "nameEn": "Brewer's Yeast (EBIOS)", "category": "bacteria", "status": "reference", "form": "乾燥ビール酵母", "description": "天然由来のビタミンB群、必須アミノ酸、ミネラル、食物繊維、核酸をバランスよく含む。胃腸の消化機能サポートと乳酸菌・ビフィズス菌の増殖補助に働く。プリン体がやや含まれるため尿酸値が気になる場合は注意。", "rda": "目安: 1回10錠・1日3回（製品基準）", "storage": "常温・防湿", "intakeRule": "食後に水で摂取。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 2000, "stockRemaining": 2000, "reorderDays": 14, "dosePerTime": 10, "timesPerDay": 3, "unit": "錠", "nutrients": {}, "purchaseHistory": []}, {"id": "func_coq10", "nameJa": "コエンザイムQ10（還元型 / リポソーム酸化型粉）", "nameZh": "辅酶Q10（还原型／脂质体粉）", "nameEn": "CoQ10 (Ubiquinol / Liposomal Ubiquinone)", "category": "functional", "status": "active", "form": "ユビキノール / 50%リポソームCoQ10粉末", "description": "ミトコンドリア電子伝達系でのATP（エネルギー）産生に必須の補酵素かつ強力な脂溶性抗酸化物質。加齢とともに体内合成量が減少するため、心肺持久力、疲労回復、細胞保護に重要。リポソーム化や還元型は通常型より吸収率が大幅に高い。", "rda": "目安: 100〜300 mg/日", "storage": "冷蔵または冷暗所・遮光（リポソーム粉は防湿徹底）", "intakeRule": "脂溶性のため昼食時（脂質・オメガ3と同時）に摂取。覚醒作用が出ることがあるため就寝前は避ける。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "回分", "nutrients": {}, "purchaseHistory": []}, {"id": "func_omega3", "nameJa": "オメガ3（Time Echo rTG型フィッシュオイル等）", "nameZh": "rTG鱼油（Omega-3 EPA/DHA）", "nameEn": "rTG Omega-3 Fish Oil", "category": "functional", "status": "active", "form": "高純度rTG型（再エステル化トリグリセリド）", "description": "EPA・DHAを高濃度に含む必須脂肪酸。EE型より吸収率・安定性に優れたrTG型を採用。抗炎症作用、筋肉痛軽減、心血管保護、脳機能サポートに働く。さらに脂溶性ビタミン（D3・K2）やCoQ10の吸収キャリアとしても機能する。", "rda": "目安: EPA+DHA合計 1,500〜3,000 mg/日", "storage": "冷暗所または冷蔵・遮光（酸化防止）", "intakeRule": "食後（昼食・夕食）に摂取。D3・Super K・CoQ10と同時摂取で相乗効果。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 2, "timesPerDay": 1, "unit": "粒", "nutrients": {"epaDha": 1000}, "purchaseHistory": []}, {"id": "func_creatine", "nameJa": "クレアチンモノハイドレート", "nameZh": "一水肌酸", "nameEn": "Creatine Monohydrate", "category": "functional", "status": "active", "form": "クレアチン一水和物（マイクロナイズド粉末）", "description": "最もエビデンスが豊富なエルゴジェニックエイド。筋細胞内のクレアチンリン酸貯蔵量を増やし、高強度トレーニング時のATP再合成を加速して挙上重量・レップ数・筋肥大を底上げする。近年は脳の認知疲労軽減効果も注目されている。", "rda": "目安: 5 g/日（毎日継続して体内飽和維持）", "storage": "常温・防湿", "intakeRule": "タイミングより毎日継続が最重要。糖質（マルトデキストリン）やプロテインと同時摂取するとインスリン作用で筋取り込みが向上。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 500, "stockRemaining": 500, "reorderDays": 14, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_beta_alanine", "nameJa": "β-アラニン", "nameZh": "β-丙氨酸", "nameEn": "Beta-Alanine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "筋細胞内でヒスチジンと結合し「カルノシン」を合成。高レップ筋トレ（15〜20回やドロップセット）やバドミントンの連続ラリー時に蓄積する水素イオン（酸性化）を緩衝し、筋持久力と粘りを高める。摂取後のピリピリ感（パレステジア）は無害な神経反応。", "rda": "目安: 3.2〜6.4 g/日（毎日継続で筋内カルノシン蓄積）", "storage": "常温・防湿", "intakeRule": "プレワークアウト（トレ30〜45分前）。ピリピリ感が強い場合は分割摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 300, "stockRemaining": 300, "reorderDays": 14, "dosePerTime": 3.2, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_citrulline", "nameJa": "L-シトルリン", "nameZh": "L-瓜氨酸", "nameEn": "L-Citrulline", "category": "functional", "status": "active", "form": "フリーフォームL-シトルリン粉末", "description": "腎臓でアルギニンへ変換され一酸化窒素（NO）産生を強力に促進。血管拡張による血流増加・強烈なパンプ感、アンモニア解毒による疲労軽減に働く。アルギニン単体より小腸での分解を受けにくく血中アルギニン上昇効率が高い。", "rda": "目安: 4〜8 g/回（プレワークアウト）", "storage": "常温・防湿", "intakeRule": "筋トレ・バドミントン開始の30〜45分前に摂取。L-アルギニン・タウリンとの組み合わせでNO・パンプ相乗効果。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 300, "stockRemaining": 300, "reorderDays": 14, "dosePerTime": 6, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_arginine", "nameJa": "L-アルギニン", "nameZh": "L-精氨酸", "nameEn": "L-Arginine", "category": "functional", "status": "active", "form": "フリーフォーム粉末（強アルカリ性）", "description": "一酸化窒素（NO）の直接前駆体であり成長ホルモン分泌補助にも関与。L-シトルリンと併用することで、即効性（アルギニン）＋持続性（シトルリン）のダブルNOブーストを実現する。", "rda": "目安: 2〜3 g/回", "storage": "常温・防湿", "intakeRule": "強アルカリ性のため必ずクエン酸で中和して飲用すると胃腸に優しく味も改善。トレ30〜45分前。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 250, "stockRemaining": 250, "reorderDays": 14, "dosePerTime": 2, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_taurine", "nameJa": "タウリン", "nameZh": "牛磺酸", "nameEn": "Taurine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "筋細胞の浸透圧調整・水分保持、カルシウムイオン制御による筋収縮効率化、痙攣予防、胆汁酸抱合（脂質代謝・肝保護）に働く含硫アミノ酸様物質。β-アラニン長期摂取時のタウリン枯渇防止にも重要。", "rda": "目安: 1〜3 g/回", "storage": "常温・防湿", "intakeRule": "プレワークアウト（トレ30〜45分前）またはイントラワークアウト。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 250, "stockRemaining": 250, "reorderDays": 14, "dosePerTime": 2, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_tyrosine", "nameJa": "L-チロシン", "nameZh": "L-酪氨酸", "nameEn": "L-Tyrosine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "ドーパミン、ノルアドレナリン、アドレナリンといったカテコールアミン系神経伝達物質の前駆体。高強度トレーニングやストレス環境下での集中力・モチベーション・反応速度の低下を防ぐ。", "rda": "目安: 1〜2 g/回", "storage": "常温・防湿", "intakeRule": "空腹時〜トレ30〜45分前に摂取すると脳内移行率が高い。夜遅くの摂取は入眠を妨げるため注意。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 200, "stockRemaining": 200, "reorderDays": 14, "dosePerTime": 1.5, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_eaa", "nameJa": "EAA（GAT Sport Flexx EAAs等）", "nameZh": "必需氨基酸（EAA）", "nameEn": "Essential Amino Acids (Flexx EAAs)", "category": "functional", "status": "active", "form": "必須アミノ酸9種＋電解質ブレンド", "description": "消化不要で速やかに血中アミノ酸濃度を高める必須アミノ酸ミックス。トレーニング中の筋分解（カタボリズム）抑制と筋タンパク合成（mTOR活性化）維持に最適。", "rda": "目安: 1スクープ（約10〜12g）/トレ中", "storage": "常温・防湿", "intakeRule": "イントラワークアウト（トレ中）にマルトデキストリン・クエン酸等と混ぜてこまめに飲用。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 30, "stockRemaining": 30, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "スクープ", "nutrients": {}, "purchaseHistory": []}, {"id": "func_wpi", "nameJa": "WPIホエイプロテイン", "nameZh": "分离乳清蛋白（WPI）", "nameEn": "Whey Protein Isolate (WPI)", "category": "functional", "status": "active", "form": "乳糖・脂質除去 高純度ホエイ分離タンパク", "description": "タンパク質含有率約90%・乳糖ほぼゼロで吸収が極めて速いプロテイン。1日タンパク質目標（体重×2.2g≒165g）を安定して達成するための主力。", "rda": "目安: 1回25〜35 g（1日1〜3回）", "storage": "常温・防湿", "intakeRule": "ポストワークアウト（トレ直後）や間食・朝（糖質なし）に水で摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 1000, "stockRemaining": 1000, "reorderDays": 14, "dosePerTime": 30, "timesPerDay": 2, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_glutamine", "nameJa": "L-グルタミン", "nameZh": "L-谷氨酰胺", "nameEn": "L-Glutamine", "category": "functional", "status": "active", "form": "フリーフォーム粉末", "description": "体内で最も多い非必須アミノ酸だが、ハードな筋トレやバドミントン後は急速に消費される。免疫細胞および小腸粘膜細胞の主要エネルギー源となり、ハードワーク後の風邪予防・腸管バリア修復・筋分解抑制に働く。", "rda": "目安: 5 g/回", "storage": "常温・防湿", "intakeRule": "ポストワークアウト（トレ直後）または就寝前に冷水・常温水で摂取（熱湯NG）。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 500, "stockRemaining": 500, "reorderDays": 14, "dosePerTime": 5, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_hmb", "nameJa": "HMBカルシウム", "nameZh": "HMB钙", "nameEn": "HMB Calcium", "category": "functional", "status": "active", "form": "β-ヒドロキシ-β-メチル酪酸カルシウム", "description": "ロイシンの代謝産物。筋タンパク分解経路（ユビキチン・プロテアソーム系）を強力に抑制し、高強度トレーニング時の筋損傷軽減と回復促進に働く。", "rda": "目安: 3 g/日（1g×3回 または トレ前後）", "storage": "常温・防湿", "intakeRule": "プレワークアウト（トレ30〜45分前）や食後に摂取。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 250, "stockRemaining": 250, "reorderDays": 14, "dosePerTime": 1.5, "timesPerDay": 2, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_malto", "nameJa": "マルトデキストリン", "nameZh": "麦芽糊精", "nameEn": "Maltodextrin", "category": "functional", "status": "active", "form": "高GIデンプン分解糖質粉末", "description": "吸収が速く甘さ控えめな複合糖質。日中の眠気を防ぐため朝は糖質を控え、トレーニング前後・トレ中に集中投入することで筋グリコーゲン供給、パフォーマンス維持、筋分解抑制を効率化する。", "rda": "目安: 30〜50 g/トレ", "storage": "常温・防湿", "intakeRule": "イントラワークアウト（EAAと混合）またはポストワークアウト（WPI・クレアチンと混合）。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 1500, "stockRemaining": 1500, "reorderDays": 14, "dosePerTime": 40, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_citric", "nameJa": "クエン酸", "nameZh": "柠檬酸", "nameEn": "Citric Acid", "category": "functional", "status": "active", "form": "無水クエン酸粉末", "description": "クエン酸回路（TCAサイクル）のエネルギー代謝サポート、乳酸・疲労回復補助、キレート作用によるミネラル吸収促進。さらに強アルカリ性のL-アルギニン粉末を中和して飲みやすくする必須調整剤。", "rda": "目安: 2〜5 g/回", "storage": "常温・防湿", "intakeRule": "プレワークアウト（アルギニンと1:1目安で中和）やイントラドリンクに混合。歯のエナメル質保護のため飲用後は口をゆすぐと良い。", "shop": "淘宝", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "CNY", "totalServings": 500, "stockRemaining": 500, "reorderDays": 14, "dosePerTime": 3, "timesPerDay": 1, "unit": "g", "nutrients": {}, "purchaseHistory": []}, {"id": "func_theanine", "nameJa": "L-テアニン", "nameZh": "L-茶氨酸", "nameEn": "L-Theanine", "category": "functional", "status": "active", "form": "L-テアニン（Suntheanine等）", "description": "緑茶に含まれるアミノ酸。脳内α波を増加させ、GABA・セロトニン・ドーパミンバランスを整えることで、日中の眠気を起こさずにストレスを緩和し、就寝前は入眠と睡眠の質を高める。", "rda": "目安: 200〜400 mg/回", "storage": "常温・防湿", "intakeRule": "就寝30〜60分前にL-スレオニン酸Mg・アピゲニンと同時摂取で睡眠の質を多角的に向上。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {}, "purchaseHistory": []}, {"id": "func_apigenin", "nameJa": "アピゲニン", "nameZh": "芹菜素", "nameEn": "Apigenin", "category": "functional", "status": "active", "form": "カモミール／パセリ由来フラボノイド", "description": "カモミールに含まれる天然フラボノイド。脳内のベンゾジアゼピン受容体（GABA-A）に穏やかに作用して副交感神経を優位にし、自然な入眠をサポート。抗炎症作用やCD38阻害（NAD+保護）も研究されている。", "rda": "目安: 50 mg/回", "storage": "常温・遮光", "intakeRule": "就寝30〜60分前。グリシン酸Mg・L-スレオニン酸Mg・L-テアニンとの相乗効果が高い。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 90, "stockRemaining": 90, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {}, "purchaseHistory": []}, {"id": "func_melatonin", "nameJa": "メラトニン", "nameZh": "褪黑素", "nameEn": "Melatonin", "category": "functional", "status": "active", "form": "即放性 / 徐放性（低用量0.3〜3mg推奨）", "description": "松果体から分泌される概日リズム（体内時計）調整ホルモンかつ強力な抗酸化物質。入眠潜時の短縮、時差ボケ・出張時のリズム調整に有効。高用量よりも低用量（0.3〜1mg〜3mg）の方が翌朝の眠気残り（ハングオーバー）が少ない。", "rda": "目安: 0.3〜3 mg/回", "storage": "常温・遮光", "intakeRule": "就寝30〜60分前。必要に応じてスポット使用または低用量運用。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {}, "purchaseHistory": []}, {"id": "func_uc2", "nameJa": "UC-II（非変性II型コラーゲン）", "nameZh": "非变性二型胶原蛋白（UC-II）", "nameEn": "UC-II (Undenatured Type II Collagen)", "category": "functional", "status": "active", "form": "非変性II型コラーゲン 40mg", "description": "通常の加水分解コラーゲンとは異なり、三重らせん構造を保ったまま小腸のパイエル板に作用（経口免疫寛容）することで、関節軟骨に対する過剰な炎症・分解反応を抑える。筋トレやバドミントンの膝・肩・肘関節保護に極めて有効。", "rda": "目安: 40 mg（1粒）/日", "storage": "常温・防湿", "intakeRule": "就寝前の空腹時が推奨。ビタミンCやMSMと併用すると関節・軟骨の修復サイクルを強力にサポート。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 60, "stockRemaining": 60, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 1, "unit": "粒", "nutrients": {}, "purchaseHistory": []}, {"id": "func_msm", "nameJa": "MSM（メチルスルフォニルメタン）", "nameZh": "二甲基砜（MSM）", "nameEn": "MSM (Methylsulfonylmethane)", "category": "functional", "status": "active", "form": "OptiMSM等の高純度有機硫黄化合物", "description": "軟骨・腱・靭帯・コラーゲン・ケラチンの構成要素となる有機硫黄を供給。抗炎症作用と抗酸化作用により、関節の違和感軽減やハードトレーニング後の筋損傷・筋肉痛の回復を早める。", "rda": "目安: 1,500〜3,000 mg/日", "storage": "常温・防湿", "intakeRule": "食後（昼・夕）に摂取。ビタミンC・UC-IIとの関節ケア相乗効果が高い。", "shop": "iHerb", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 120, "stockRemaining": 120, "reorderDays": 14, "dosePerTime": 1, "timesPerDay": 2, "unit": "粒", "nutrients": {}, "purchaseHistory": []}, {"id": "func_hepalyse", "nameJa": "ヘパリーゼ（肝臓水解物）", "nameZh": "肝水解物（Hepalyse）", "nameEn": "Liver Hydrolysate (Hepalyse)", "category": "functional", "status": "active", "form": "肝臓水解物＋イノシトール＋ビタミンB2/E", "description": "天然レバーを消化吸収しやすいアミノ酸・ペプチドへ分解した肝臓水解物。飲酒時のアルコール代謝・肝臓保護、二日酔い対策、肉体疲労時の滋養強壮に活躍。", "rda": "目安: 製品推奨量（飲酒前後・疲労時）", "storage": "常温・防湿", "intakeRule": "飲酒前（夕食時）または飲酒後・就寝前に水で摂取。", "shop": "Amazon", "shopDetail": "", "url": "", "purchaseDate": "", "price": 0, "currency": "JPY", "totalServings": 180, "stockRemaining": 180, "reorderDays": 14, "dosePerTime": 3, "timesPerDay": 1, "unit": "錠", "nutrients": {}, "purchaseHistory": []}];
+const DEFAULT_SCHEDULE = [{"id": "sch_1", "slot": "wake", "subSlot": "", "suppId": "bac_subtilis", "doseText": "1包/粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "冷水/常温水で"}, {"id": "sch_2", "slot": "wake", "subSlot": "", "suppId": "bac_butyricum", "doseText": "1包/粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "冷水/常温水で"}, {"id": "sch_3", "slot": "wake", "subSlot": "", "suppId": "bac_lactis", "doseText": "1包/粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "冷蔵・冷水厳守"}, {"id": "sch_4", "slot": "wake", "subSlot": "", "suppId": "bac_longum", "doseText": "1包/粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "冷蔵・冷水厳守"}, {"id": "sch_5", "slot": "wake", "subSlot": "", "suppId": "pre_inulin", "doseText": "5g", "doseNum": 5, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "菌のエサ（シンバイオティクス）"}, {"id": "sch_6", "slot": "wake", "subSlot": "", "suppId": "pre_dextrin", "doseText": "5g", "doseNum": 5, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "水溶性食物繊維"}, {"id": "sch_7", "slot": "wake", "subSlot": "", "suppId": "func_creatine", "doseText": "5g", "doseNum": 5, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "毎日継続"}, {"id": "sch_8", "slot": "lunch", "subSlot": "", "suppId": "vit_twoperday", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "食後"}, {"id": "sch_9", "slot": "lunch", "subSlot": "", "suppId": "vit_d3", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "脂溶性・食後"}, {"id": "sch_10", "slot": "lunch", "subSlot": "", "suppId": "vit_superk", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "D3とセット"}, {"id": "sch_11", "slot": "lunch", "subSlot": "", "suppId": "func_omega3", "doseText": "2粒", "doseNum": 2, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "脂溶性ビタミンの吸収補助"}, {"id": "sch_12", "slot": "lunch", "subSlot": "", "suppId": "func_coq10", "doseText": "1回分", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "食後・脂質と同時"}, {"id": "sch_13", "slot": "lunch", "subSlot": "", "suppId": "min_copper", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [1, 4], "note": "月・木サイクル（亜鉛と分離）"}, {"id": "sch_14", "slot": "dinner", "subSlot": "", "suppId": "vit_twoperday", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "食後"}, {"id": "sch_15", "slot": "dinner", "subSlot": "", "suppId": "vit_c", "doseText": "1粒(1000mg)", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "食後"}, {"id": "sch_16", "slot": "dinner", "subSlot": "", "suppId": "min_zinc", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "食後（銅と分離）"}, {"id": "sch_17", "slot": "dinner", "subSlot": "", "suppId": "func_msm", "doseText": "1粒", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "食後"}, {"id": "sch_18", "slot": "workout", "subSlot": "pre", "suppId": "func_citrulline", "doseText": "6g", "doseNum": 6, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "30-45分前"}, {"id": "sch_19", "slot": "workout", "subSlot": "pre", "suppId": "func_arginine", "doseText": "2g", "doseNum": 2, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "クエン酸で中和"}, {"id": "sch_20", "slot": "workout", "subSlot": "pre", "suppId": "func_citric", "doseText": "3g", "doseNum": 3, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "アルギニン中和"}, {"id": "sch_21", "slot": "workout", "subSlot": "pre", "suppId": "func_beta_alanine", "doseText": "3.2g", "doseNum": 3.2, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "30-45分前"}, {"id": "sch_22", "slot": "workout", "subSlot": "pre", "suppId": "func_taurine", "doseText": "2g", "doseNum": 2, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "30-45分前"}, {"id": "sch_23", "slot": "workout", "subSlot": "pre", "suppId": "func_tyrosine", "doseText": "1.5g", "doseNum": 1.5, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "集中力サポート"}, {"id": "sch_24", "slot": "workout", "subSlot": "intra", "suppId": "func_eaa", "doseText": "1スクープ", "doseNum": 1, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "トレ中ドリンク"}, {"id": "sch_25", "slot": "workout", "subSlot": "intra", "suppId": "func_malto", "doseText": "40g", "doseNum": 40, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "EAAと混合"}, {"id": "sch_26", "slot": "workout", "subSlot": "post", "suppId": "func_wpi", "doseText": "30g", "doseNum": 30, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "トレ直後"}, {"id": "sch_27", "slot": "workout", "subSlot": "post", "suppId": "func_glutamine", "doseText": "5g", "doseNum": 5, "mode": "workout", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "免疫・回復"}, {"id": "sch_28", "slot": "bed", "subSlot": "", "suppId": "min_mg_gly", "doseText": "2粒", "doseNum": 2, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "就寝30-60分前"}, {"id": "sch_29", "slot": "bed", "subSlot": "", "suppId": "min_mg_threonate", "doseText": "2粒", "doseNum": 2, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "脳内Mg・深い睡眠"}, {"id": "sch_30", "slot": "bed", "subSlot": "", "suppId": "func_theanine", "doseText": "1粒(200mg)", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "リラックス・α波"}, {"id": "sch_31", "slot": "bed", "subSlot": "", "suppId": "func_apigenin", "doseText": "1粒(50mg)", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "副交感神経優位"}, {"id": "sch_32", "slot": "bed", "subSlot": "", "suppId": "func_uc2", "doseText": "1粒(40mg)", "doseNum": 1, "mode": "all", "daysOfWeek": [0, 1, 2, 3, 4, 5, 6], "note": "空腹時推奨・関節ケア"}];
 const SYNERGIES = [{"type": "synergy", "title": "ビタミンD3 × ビタミンK2 (Super K) × マグネシウム", "category": "ビタミン × ミネラル", "ids": ["vit_d3", "vit_superk", "min_mg_gly"], "summary": "カルシウム代謝と骨・血管保護の黄金トライアングル", "detail": "マグネシウムがビタミンD3の活性化酵素の補因子として働き、活性化D3が腸からのカルシウム吸収を促進。さらにビタミンK2（MK-4/MK-7）が吸収されたカルシウムを骨へ誘導し、血管石灰化を防ぎます。"}, {"type": "synergy", "title": "脂溶性ビタミン (D3・Super K)・CoQ10 × オメガ3（脂質）", "category": "脂溶性 × 脂質キャリア", "ids": ["vit_d3", "vit_superk", "func_coq10", "func_omega3"], "summary": "胆汁酸分泌とミセル化で吸収率を最大化", "detail": "ビタミンD3・K2やCoQ10は油に溶ける性質があるため、食事の脂質やrTG型オメガ3と同一タイミング（昼食後など）に摂取することで、小腸での吸収効率が大幅に向上します。"}, {"type": "synergy", "title": "枯草菌 × 酪酸菌 × ビフィズス菌（ラクティス・ロンガム）", "category": "プロバイオティクス（菌 × 菌）", "ids": ["bac_subtilis", "bac_butyricum", "bac_lactis", "bac_longum"], "summary": "酸素消費リレーによる理想的な嫌気腸内環境の構築", "detail": "好気性の枯草菌が腸管内の酸素を消費して嫌気環境を作り出すことで、酸素に弱い偏性嫌気性の酪酸菌とビフィズス菌（ラクティス・ロンガム）が定着・増殖しやすくなります。"}, {"type": "synergy", "title": "プロバイオティクス4菌種 × イヌリン・難消化性デキストリン", "category": "シンバイオティクス（菌 × プレバイオティクス）", "ids": ["bac_butyricum", "bac_lactis", "bac_longum", "pre_inulin", "pre_dextrin"], "summary": "短鎖脂肪酸（酪酸・酢酸）の産生量を最大化", "detail": "善玉菌（プロバイオティクス）と、そのエサとなる水溶性食物繊維（イヌリン・難消化性デキストリン）を同時に届けることで、大腸での発酵と酪酸・酢酸の産生を強力にブーストします。"}, {"type": "synergy", "title": "ビタミンC × UC-II（非変性II型コラーゲン）× MSM", "category": "関節・腱リカバリー", "ids": ["vit_c", "func_uc2", "func_msm"], "summary": "炎症抑制＋コラーゲン合成の多角的アプローチ", "detail": "UC-IIが免疫寛容で軟骨の分解・炎症を抑え、MSMが有機硫黄を供給、さらにビタミンCがコラーゲン線維のヒドロキシル化（架橋形成）の必須補因子として働くことで関節ケアを底上げします。"}, {"type": "synergy", "title": "L-スレオニン酸Mg × グリシン酸Mg × L-テアニン × アピゲニン", "category": "睡眠・神経リカバリー", "ids": ["min_mg_threonate", "min_mg_gly", "func_theanine", "func_apigenin"], "summary": "深部体温・GABA受容体・脳内Mgのトリプル睡眠支援", "detail": "グリシンによる深部体温低下、L-スレオニン酸Mgの脳内移行による神経興奮鎮静、L-テアニンのα波誘導、アピゲニンのGABA-A受容体作用が重なり、入眠と深い睡眠を自然に支えます。"}, {"type": "synergy", "title": "L-シトルリン × L-アルギニン × クエン酸 × タウリン", "category": "プレワークアウト（NO・パンプ）", "ids": ["func_citrulline", "func_arginine", "func_citric", "func_taurine"], "summary": "即効＋持続のダブルNOブーストと胃腸保護", "detail": "アルギニンの即効性NO産生とシトルリンの持続的アルギニン供給を組み合わせ、クエン酸で強アルカリ性を中和。さらにタウリンが筋細胞水分保持と収縮効率を高めます。"}, {"type": "synergy", "title": "ビタミンC × 鉄（非ヘム鉄）", "category": "ビタミン × ミネラル", "ids": ["vit_c", "min_iron"], "summary": "三価鉄を吸収しやすい二価鉄へ還元", "detail": "ビタミンCの還元作用により、吸収されにくい非ヘム鉄（Fe3+）が吸収率の高い二価鉄（Fe2+）へ変換され、腸管からの取り込み効率が向上します。"}];
 const ANTAGONISMS = [{"type": "warning", "title": "亜鉛 × 銅（同一スロット競合）", "pair": ["min_zinc", "min_copper"], "severity": "high", "summary": "高用量亜鉛による銅の吸収阻害", "detail": "亜鉛を継続的に高用量摂取すると腸管のメタロチオネインが誘導され、銅の吸収が強く阻害されます。必ず「亜鉛10〜15：銅1」の比率を意識し、摂取スロットを昼と夜などで分離してください。"}, {"type": "warning", "title": "カルシウム × 亜鉛・鉄（吸収競合）", "pair": ["min_calcium", "min_zinc", "min_iron"], "severity": "medium", "summary": "二価陽イオンの輸送体（DMT1等）での競合", "detail": "カルシウムと亜鉛・鉄を同時に大量摂取すると小腸での吸収経路が競合し、互いの吸収率が低下します。最低2時間以上離すことを推奨します。"}, {"type": "warning", "title": "熱い飲料（コーヒー・お茶） × 生菌（ビフィズス菌）", "pair": ["bac_lactis", "bac_longum"], "severity": "high", "summary": "熱による生菌の失活", "detail": "ビフィズス菌（ラクティス・ロンガム）は芽胞を作らない生菌のため、45℃以上の熱いお湯やコーヒーと一緒に飲むと死滅しやすくなります。必ず冷水または常温水で摂取してください。"}, {"type": "warning", "title": "カフェイン（ブラックコーヒー） × 鉄・マグネシウム・亜鉛", "pair": ["min_iron", "min_mg_gly", "min_zinc"], "severity": "medium", "summary": "タンニン・ポリフェノールによるキレート阻害＆利尿排泄", "detail": "コーヒーに含まれるタンニンやクロロゲン酸は鉄や亜鉛と結合して吸収を妨げ、カフェインの利尿作用はマグネシウムの尿中排泄を増やします。コーヒーとは前後30〜60分空けるのが理想です。"}, {"type": "warning", "title": "L-チロシン・CoQ10・ビタミンD3 × 就寝前スロット", "pair": ["func_tyrosine", "func_coq10", "vit_d3"], "severity": "medium", "summary": "覚醒作用・メラトニン抑制による入眠妨害", "detail": "チロシン（ノルアドレナリン前駆体）やCoQ10（ATP産生促進）、ビタミンD3を夜遅くに摂取すると交感神経が優位になったりメラトニン分泌に影響が出ることがあります。日中〜トレ前までの配置を推奨します。"}];
 
@@ -1097,37 +1659,91 @@ const SLOTS = [
   { id: "workout", label: "筋トレ前後", icon: "💪" },
   { id: "bed", label: "就寝前", icon: "🛌" }
 ];
-
 const SUBSLOTS = {
   pre: "プレワークアウト（30〜45分前）",
   intra: "イントラワークアウト（トレ中）",
   post: "ポストワークアウト（トレ直後）"
 };
-
 const CAT_LABELS = {
   vitamin: "ビタミン",
   mineral: "ミネラル",
   bacteria: "菌・腸活",
   functional: "機能性・トレ・睡眠"
 };
+const DOW_LABELS = ["日", "月", "火", "水", "木", "金", "土"];
 
 let state = loadState();
 let currentDate = formatDate(new Date());
 let currentCatFilter = "all";
+let currentGaugeScope = "planned";
+let selectedHeatmapDate = formatDate(new Date());
 let currentHistoryDraft = [];
+let currentDowDraft = [0,1,2,3,4,5,6];
+
+// Google Drive runtime token (not stored in localStorage for security)
+let gDriveAccessToken = null;
+let gDriveTokenClient = null;
 
 function getDefaultState() {
   return {
-    version: 1,
+    version: 3,
     supplements: JSON.parse(JSON.stringify(MASTER_DB)),
     schedule: JSON.parse(JSON.stringify(DEFAULT_SCHEDULE)),
-    logs: {},        // { "YYYY-MM-DD": { mode: "workout", checked: { schId: true }, cond: { sleep:0, gut:0, focus:0 }, memo: "" } }
+    logs: {},
+    travel: {
+      startDate: formatDate(new Date()),
+      days: 4,
+      mode: "rest",
+      buffer: 1,
+      packed: {}
+    },
     settings: {
       baseCurrency: "JPY",
       cnyToJpy: 21.5,
-      usdToJpy: 155.0
+      usdToJpy: 155.0,
+      defaultReorderDays: 14,
+      autoDeductStock: true,
+      driveClientId: "",
+      driveFolderName: "NutriFlow_Sync",
+      lastDriveSync: ""
     }
   };
+}
+
+function migrateState(parsed) {
+  const def = getDefaultState();
+  if (!parsed.settings) parsed.settings = def.settings;
+  if (parsed.settings.defaultReorderDays === undefined) parsed.settings.defaultReorderDays = 14;
+  if (parsed.settings.autoDeductStock === undefined) parsed.settings.autoDeductStock = true;
+  if (parsed.settings.driveClientId === undefined) parsed.settings.driveClientId = "";
+  if (parsed.settings.driveFolderName === undefined) parsed.settings.driveFolderName = "NutriFlow_Sync";
+  if (parsed.settings.lastDriveSync === undefined) parsed.settings.lastDriveSync = "";
+  if (!parsed.logs) parsed.logs = {};
+  if (!parsed.travel) parsed.travel = def.travel;
+  if (!parsed.travel.packed) parsed.travel.packed = {};
+
+  const masterMap = Object.fromEntries(MASTER_DB.map(m => [m.id, m]));
+  parsed.supplements.forEach(s => {
+    const m = masterMap[s.id];
+    if (s.nutrients === undefined) s.nutrients = m ? JSON.parse(JSON.stringify(m.nutrients || {})) : {};
+    if (s.stockRemaining === undefined) s.stockRemaining = s.totalServings || (m ? m.totalServings : 60);
+    if (s.reorderDays === undefined) s.reorderDays = parsed.settings.defaultReorderDays || 14;
+  });
+
+  const schMap = Object.fromEntries(DEFAULT_SCHEDULE.map(x => [x.id, x]));
+  parsed.schedule.forEach(it => {
+    const d = schMap[it.id];
+    if (it.doseNum === undefined) {
+      const numMatch = String(it.doseText || "").match(/[0-9]+(\.[0-9]+)?/);
+      it.doseNum = d ? d.doseNum : (numMatch ? parseFloat(numMatch[0]) : 1);
+    }
+    if (!Array.isArray(it.daysOfWeek)) {
+      it.daysOfWeek = d ? [...d.daysOfWeek] : [0,1,2,3,4,5,6];
+    }
+  });
+
+  parsed.version = 3;
+  return parsed;
 }
 
 function loadState() {
@@ -1136,9 +1752,7 @@ function loadState() {
     if (!raw) return getDefaultState();
     const parsed = JSON.parse(raw);
     if (!parsed.supplements || !parsed.schedule) return getDefaultState();
-    if (!parsed.settings) parsed.settings = getDefaultState().settings;
-    if (!parsed.logs) parsed.logs = {};
-    return parsed;
+    return migrateState(parsed);
   } catch (e) {
     return getDefaultState();
   }
@@ -1147,6 +1761,7 @@ function loadState() {
 function saveState() {
   localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   updateStorageInfo();
+  updateNavAlertDot();
 }
 
 function formatDate(d) {
@@ -1156,12 +1771,16 @@ function formatDate(d) {
   return `${y}-${m}-${day}`;
 }
 
-function formatDateJa(str) {
+function parseDate(str) {
   const [y, m, d] = str.split("-").map(Number);
-  const dt = new Date(y, m - 1, d);
-  const w = ["日","月","火","水","木","金","土"][dt.getDay()];
+  return new Date(y, m - 1, d);
+}
+
+function formatDateJa(str) {
+  const dt = parseDate(str);
+  const w = DOW_LABELS[dt.getDay()];
   const isToday = str === formatDate(new Date());
-  return `${y}/${m}/${d} (${w})${isToday ? " 今日" : ""}`;
+  return `${dt.getFullYear()}/${dt.getMonth()+1}/${dt.getDate()} (${w})${isToday ? " 今日" : ""}`;
 }
 
 function getDayLog(dateStr) {
@@ -1185,7 +1804,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.classList.add("show");
   clearTimeout(window._toastTimer);
-  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2200);
+  window._toastTimer = setTimeout(() => el.classList.remove("show"), 2500);
 }
 
 function escapeHtml(str) {
@@ -1193,7 +1812,7 @@ function escapeHtml(str) {
   return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 }
 
-// Currency conversion
+// Currency & Cost & Stock helpers
 function toJpy(amount, currency) {
   if (!amount) return 0;
   if (currency === "CNY") return amount * (state.settings.cnyToJpy || 21.5);
@@ -1210,23 +1829,112 @@ function formatMoney(amount, currency) {
   if (currency === "JPY") return `${sym}${Math.round(amount).toLocaleString()}`;
   return `${sym}${amount.toFixed(1)}`;
 }
+
+function getDailyConsumption(s) {
+  const schItems = state.schedule.filter(it => it.suppId === s.id);
+  if (schItems.length > 0) {
+    let weeklyTotal = 0;
+    schItems.forEach(it => {
+      const d = parseFloat(it.doseNum) || 0;
+      const daysCount = Array.isArray(it.daysOfWeek) ? it.daysOfWeek.length : 7;
+      const modeFactor = it.mode === "workout" ? (3.5 / 7) : (it.mode === "sport" ? (3 / 7) : 1);
+      weeklyTotal += d * daysCount * modeFactor;
+    });
+    if (weeklyTotal > 0) return weeklyTotal / 7;
+  }
+  return (parseFloat(s.dosePerTime) || 0) * (parseFloat(s.timesPerDay) || 0);
+}
+
+function calcStockInfo(s) {
+  const rem = Math.max(0, parseFloat(s.stockRemaining) || 0);
+  const total = Math.max(1, parseFloat(s.totalServings) || 1);
+  const daily = getDailyConsumption(s);
+  const daysLeft = daily > 0 ? Math.floor(rem / daily) : 999;
+  const threshold = parseInt(s.reorderDays) || state.settings.defaultReorderDays || 14;
+  const pct = Math.min(100, Math.round((rem / total) * 100));
+  let runoutDateStr = "-";
+  if (daily > 0 && daysLeft < 999) {
+    const dt = new Date();
+    dt.setDate(dt.getDate() + daysLeft);
+    runoutDateStr = `${dt.getMonth()+1}/${dt.getDate()}`;
+  }
+  const isLow = s.status === "active" && daily > 0 && daysLeft <= threshold;
+  const isOut = s.status === "active" && rem <= 0;
+  return { rem, total, daily, daysLeft, threshold, pct, runoutDateStr, isLow, isOut };
+}
+
 function calcSuppCost(s) {
   const price = parseFloat(s.price) || 0;
   const total = parseFloat(s.totalServings) || 0;
-  const dpt = parseFloat(s.dosePerTime) || 0;
-  const tpd = parseFloat(s.timesPerDay) || 0;
-  const dailyDose = dpt * tpd;
+  const dailyDose = (parseFloat(s.dosePerTime) || 0) * (parseFloat(s.timesPerDay) || 0);
   if (!price || !total || !dailyDose) return null;
   const days = total / dailyDose;
   const dailyNative = price / days;
   const dailyJpy = toJpy(dailyNative, s.currency || "JPY");
   const dailyBase = fromJpy(dailyJpy, state.settings.baseCurrency || "JPY");
-  return {
-    days: Math.round(days),
-    dailyBase,
-    monthlyBase: dailyBase * 30,
-    dailyJpy
-  };
+  return { days: Math.round(days), dailyBase, monthlyBase: dailyBase * 30, dailyJpy };
+}
+
+function isVisibleInMode(schItem, mode) {
+  if (schItem.mode === "all") return true;
+  if (schItem.mode === "workout") return mode === "workout";
+  if (schItem.mode === "sport") return mode === "sport";
+  if (schItem.mode === "active_days") return mode === "workout" || mode === "sport";
+  return true;
+}
+function isVisibleOnDow(schItem, dow) {
+  if (!Array.isArray(schItem.daysOfWeek) || schItem.daysOfWeek.length === 0) return true;
+  return schItem.daysOfWeek.includes(dow);
+}
+
+// Compute adherence for any given date
+function getDayAdherence(dateStr) {
+  const log = state.logs[dateStr];
+  if (!log) return { done: 0, total: 0, pct: 0, hasLog: false };
+  const dow = parseDate(dateStr).getDay();
+  const mode = log.mode || "workout";
+  const items = state.schedule.filter(it => isVisibleInMode(it, mode) && isVisibleOnDow(it, dow));
+  const done = items.filter(it => log.checked && log.checked[it.id]).length;
+  const total = items.length;
+  const pct = total > 0 ? Math.round((done / total) * 100) : 0;
+  const hasAny = done > 0 || (log.cond && (log.cond.sleep || log.cond.gut || log.cond.focus)) || !!log.memo;
+  return { done, total, pct, hasLog: hasAny };
+}
+
+function computeNutrientsForDate(dateStr, scope = "planned") {
+  const log = getDayLog(dateStr);
+  const dow = parseDate(dateStr).getDay();
+  const totals = {};
+  const sources = {};
+  NUTRIENT_DEFS.forEach(n => { totals[n.key] = 0; sources[n.key] = []; });
+
+  state.schedule.forEach(it => {
+    if (!isVisibleInMode(it, log.mode)) return;
+    if (!isVisibleOnDow(it, dow)) return;
+    if (scope === "checked" && !log.checked[it.id]) return;
+
+    const s = getSupp(it.suppId);
+    if (!s || !s.nutrients) return;
+    const mult = parseFloat(it.doseNum) || 0;
+    if (mult <= 0) return;
+
+    Object.entries(s.nutrients).forEach(([k, perUnit]) => {
+      const v = (parseFloat(perUnit) || 0) * mult;
+      if (v > 0 && totals[k] !== undefined) {
+        totals[k] += v;
+        sources[k].push({ name: s.nameJa, val: v });
+      }
+    });
+  });
+  return { totals, sources };
+}
+
+function updateNavAlertDot() {
+  const lowItems = state.supplements.filter(s => calcStockInfo(s).isLow);
+  const { totals } = computeNutrientsForDate(currentDate, "planned");
+  const overUl = NUTRIENT_DEFS.some(n => n.ul && totals[n.key] > n.ul);
+  const dot = document.getElementById("desktopAlertDot");
+  if (dot) dot.style.display = (lowItems.length > 0 || overUl) ? "inline-block" : "none";
 }
 
 // --- Navigation ---
@@ -1239,45 +1947,93 @@ function switchTab(tabId) {
   if (tabId === "today") renderToday();
   if (tabId === "db") renderDB();
   if (tabId === "synergy") renderSynergy();
+  if (tabId === "travel") renderTravel();
   if (tabId === "settings") renderSettings();
 }
 document.querySelectorAll("#desktopNav button, #bottomNav button").forEach(btn => {
   btn.addEventListener("click", () => switchTab(btn.dataset.tab));
 });
+document.getElementById("headerSyncPill").addEventListener("click", () => switchTab("settings"));
 
 // --- TAB 1: TODAY ---
-function isVisibleInMode(schItem, mode) {
-  if (schItem.mode === "all") return true;
-  if (schItem.mode === "workout") return mode === "workout";
-  if (schItem.mode === "sport") return mode === "sport";
-  if (schItem.mode === "active_days") return mode === "workout" || mode === "sport";
-  return true;
-}
-
 function getSlotAlerts(slotId, items) {
   const suppIds = items.map(i => i.suppId);
   const alerts = [];
   if (suppIds.includes("min_zinc") && suppIds.includes("min_copper")) {
-    alerts.push({ level: "danger", text: "競合警告：亜鉛と銅が同じ時間帯にあります。吸収阻害を防ぐため時間帯を分離してください。" });
+    alerts.push({ level: "danger", text: "競合警告：亜鉛と銅が同じ時間帯です。吸収阻害を防ぐため、銅を昼食時・亜鉛を夕食時などへ分離してください。" });
   }
   if (suppIds.includes("min_calcium") && (suppIds.includes("min_zinc") || suppIds.includes("min_iron"))) {
-    alerts.push({ level: "warn", text: "注意：カルシウムは亜鉛・鉄の吸収を阻害します。時間帯を離すことを推奨します。" });
+    alerts.push({ level: "warn", text: "競合注意：カルシウムは亜鉛・鉄の吸収を阻害します。別スロットへ移動を推奨します。" });
   }
   if (suppIds.includes("bac_lactis") || suppIds.includes("bac_longum")) {
-    alerts.push({ level: "warn", text: "生菌あり：ビフィズス菌は熱に弱いため、必ず冷水または常温水で摂取してください。" });
+    alerts.push({ level: "warn", text: "生菌あり：ビフィズス菌は熱で失活するため、必ず冷水または常温水で摂取してください（熱いコーヒー厳禁）。" });
   }
   if (slotId === "bed" && (suppIds.includes("func_tyrosine") || suppIds.includes("func_coq10") || suppIds.includes("vit_d3"))) {
-    alerts.push({ level: "warn", text: "睡眠注意：覚醒・リズム影響の可能性がある成分（チロシン/CoQ10/D3）が就寝前に含まれています。" });
+    alerts.push({ level: "warn", text: "睡眠注意：覚醒・リズム影響のある成分（チロシン/CoQ10/D3）が就寝前にあります。日中スロットへの移動を推奨します。" });
+  }
+  if ((slotId === "wake" || slotId === "bed") && (suppIds.includes("vit_d3") || suppIds.includes("vit_superk") || suppIds.includes("func_coq10")) && !suppIds.includes("func_omega3")) {
+    alerts.push({ level: "info", text: "吸収ヒント：脂溶性成分（D3/Super K/CoQ10）は脂質と一緒に摂ると吸収率が向上します。昼食・夕食時への移動も検討してください。" });
+  }
+  if (suppIds.includes("func_arginine") && !suppIds.includes("func_citric")) {
+    alerts.push({ level: "info", text: "胃腸ヒント：L-アルギニンは強アルカリ性です。同スロットにクエン酸を加えると中和されて飲みやすくなります。" });
   }
   return alerts;
+}
+
+function renderTodayAlerts() {
+  const box = document.getElementById("todayAlertsContainer");
+  let html = "";
+
+  const lowItems = state.supplements
+    .map(s => ({ s, st: calcStockInfo(s) }))
+    .filter(x => x.st.isLow)
+    .sort((a, b) => a.st.daysLeft - b.st.daysLeft);
+
+  if (lowItems.length > 0) {
+    html += `<div class="alert-banner low-stock">
+      <div class="alert-banner-head">
+        <span>📦 在庫少・再発注アラート（${lowItems.length}件）</span>
+        <button class="btn btn-xs btn-warn" onclick="switchTab('synergy')">在庫一覧へ →</button>
+      </div>
+      <div class="alert-chip-list">
+        ${lowItems.slice(0, 6).map(x => `
+          <span class="stock-pill">
+            <strong>${escapeHtml(x.s.nameJa)}</strong>
+            <span style="color:${x.st.daysLeft <= 5 ? 'var(--danger)' : 'var(--warn)'};font-weight:800;">残${x.st.daysLeft}日 (${Math.round(x.st.rem*10)/10}${escapeHtml(x.s.unit)})</span>
+            <button class="btn btn-xs" onclick="quickRefill('${x.s.id}')" title="1容器分補充">＋補充</button>
+          </span>
+        `).join("")}
+      </div>
+    </div>`;
+  }
+
+  const { totals } = computeNutrientsForDate(currentDate, "planned");
+  const overList = NUTRIENT_DEFS.filter(n => n.ul && totals[n.key] > n.ul);
+  if (overList.length > 0) {
+    html += `<div class="alert-banner ul-over">
+      <div class="alert-banner-head">
+        <span>⚠️ 耐容上限量（UL）超過の注意（本日の予定合計）</span>
+        <button class="btn btn-xs btn-danger" onclick="switchTab('synergy')">栄養ゲージを見る →</button>
+      </div>
+      <div class="alert-chip-list">
+        ${overList.map(n => `<span class="badge b-danger">${n.label}: ${Math.round(totals[n.key]*10)/10} / UL ${n.ul} ${n.unit}</span>`).join("")}
+      </div>
+    </div>`;
+  }
+
+  box.innerHTML = html;
 }
 
 function renderToday() {
   document.getElementById("currentDateLabel").textContent = formatDateJa(currentDate);
   const log = getDayLog(currentDate);
+  const dow = parseDate(currentDate).getDay();
+
   document.querySelectorAll("#modePills .mode-pill").forEach(b => {
     b.classList.toggle("active", b.dataset.mode === log.mode);
   });
+
+  renderTodayAlerts();
 
   const container = document.getElementById("slotsContainer");
   container.innerHTML = "";
@@ -1286,7 +2042,7 @@ function renderToday() {
   let doneCount = 0;
 
   SLOTS.forEach(slot => {
-    const items = state.schedule.filter(it => it.slot === slot.id && isVisibleInMode(it, log.mode));
+    const items = state.schedule.filter(it => it.slot === slot.id && isVisibleInMode(it, log.mode) && isVisibleOnDow(it, dow));
     if (slot.id === "workout" && log.mode === "rest" && items.length === 0) return;
 
     const slotDone = items.filter(it => log.checked[it.id]).length;
@@ -1312,11 +2068,11 @@ function renderToday() {
       </div>`;
 
     alerts.forEach(a => {
-      html += `<div class="slot-alert ${a.level === 'danger' ? 'danger' : ''}">⚠️ ${escapeHtml(a.text)}</div>`;
+      html += `<div class="slot-alert ${a.level}">${a.level === 'info' ? '💡' : '⚠️'} ${escapeHtml(a.text)}</div>`;
     });
 
     if (items.length === 0) {
-      html += `<div style="padding:14px;font-size:12.5px;color:var(--text-muted);text-align:center;">登録なし（「＋追加」から割り当て可能）</div>`;
+      html += `<div style="padding:14px;font-size:12.5px;color:var(--text-muted);text-align:center;">本日の登録なし（「＋追加」から割り当て可能）</div>`;
     } else if (slot.id === "workout") {
       ["pre", "intra", "post", ""].forEach(sub => {
         const subItems = items.filter(i => (i.subSlot || "") === sub);
@@ -1340,6 +2096,7 @@ function renderToday() {
   document.getElementById("progressBarFill").style.width = `${pct}%`;
 
   renderConditionLog(log);
+  updateNavAlertDot();
 }
 
 function renderScheduleItemRow(it, log) {
@@ -1348,6 +2105,9 @@ function renderScheduleItemRow(it, log) {
   const nameJa = s ? s.nameJa : "(削除されたサプリ)";
   const nameSub = s ? `${s.nameZh || ''} / ${s.nameEn || ''}` : "";
   const isCold = s && s.storage && s.storage.includes("冷蔵");
+  const st = s ? calcStockInfo(s) : null;
+  const isCycle = Array.isArray(it.daysOfWeek) && it.daysOfWeek.length < 7;
+  const dowText = isCycle ? it.daysOfWeek.map(d => DOW_LABELS[d]).join("・") : "";
 
   return `<div class="sch-item ${isChecked ? 'checked' : ''}">
     <div class="check-box" onclick="toggleCheck('${it.id}')">${isChecked ? '✓' : ''}</div>
@@ -1356,6 +2116,8 @@ function renderScheduleItemRow(it, log) {
         <span>${escapeHtml(nameJa)}</span>
         ${it.doseText ? `<span class="sch-dose">${escapeHtml(it.doseText)}</span>` : ''}
         ${isCold ? `<span class="badge b-cold">❄️ 冷蔵</span>` : ''}
+        ${isCycle ? `<span class="badge b-info">🗓️ ${dowText}</span>` : ''}
+        ${st && st.isLow ? `<span class="badge b-warn">📦 残${st.daysLeft}日</span>` : ''}
       </div>
       <div class="sch-sub">
         <span>${escapeHtml(nameSub)}</span>
@@ -1366,21 +2128,54 @@ function renderScheduleItemRow(it, log) {
   </div>`;
 }
 
+function adjustStockForItem(schItem, isChecking) {
+  if (!state.settings.autoDeductStock) return;
+  const s = getSupp(schItem.suppId);
+  if (!s) return;
+  const delta = parseFloat(schItem.doseNum) || 0;
+  if (delta <= 0) return;
+  const cur = parseFloat(s.stockRemaining) || 0;
+  s.stockRemaining = isChecking ? Math.max(0, +(cur - delta).toFixed(2)) : +(cur + delta).toFixed(2);
+}
+
 function toggleCheck(schId) {
   const log = getDayLog(currentDate);
-  log.checked[schId] = !log.checked[schId];
+  const schItem = state.schedule.find(x => x.id === schId);
+  const nextVal = !log.checked[schId];
+  log.checked[schId] = nextVal;
+  if (schItem) adjustStockForItem(schItem, nextVal);
   saveState();
   renderToday();
 }
 
 function toggleSlotAll(slotId) {
   const log = getDayLog(currentDate);
-  const items = state.schedule.filter(it => it.slot === slotId && isVisibleInMode(it, log.mode));
+  const dow = parseDate(currentDate).getDay();
+  const items = state.schedule.filter(it => it.slot === slotId && isVisibleInMode(it, log.mode) && isVisibleOnDow(it, dow));
   const allDone = items.every(it => log.checked[it.id]);
-  items.forEach(it => { log.checked[it.id] = !allDone; });
+  const targetVal = !allDone;
+  items.forEach(it => {
+    if (!!log.checked[it.id] !== targetVal) {
+      log.checked[it.id] = targetVal;
+      adjustStockForItem(it, targetVal);
+    }
+  });
   saveState();
   renderToday();
-  showToast(allDone ? "一括チェックを解除しました" : "スタックを一括完了しました！");
+  showToast(targetVal ? "一括完了＆在庫を減算しました！" : "一括解除＆在庫を戻しました");
+}
+
+function quickRefill(suppId) {
+  const s = getSupp(suppId);
+  if (!s) return;
+  const add = parseFloat(s.totalServings) || 60;
+  s.stockRemaining = +((parseFloat(s.stockRemaining) || 0) + add).toFixed(2);
+  s.purchaseDate = formatDate(new Date());
+  saveState();
+  renderToday();
+  renderDB();
+  renderSynergy();
+  showToast(`${s.nameJa} の在庫を +${add}${s.unit} 補充しました`);
 }
 
 function renderConditionLog(log) {
@@ -1416,13 +2211,15 @@ document.getElementById("dailyMemoInput").addEventListener("input", (e) => {
 });
 
 document.getElementById("prevDayBtn").addEventListener("click", () => {
-  const [y,m,d] = currentDate.split("-").map(Number);
-  currentDate = formatDate(new Date(y, m - 1, d - 1));
+  const dt = parseDate(currentDate);
+  dt.setDate(dt.getDate() - 1);
+  currentDate = formatDate(dt);
   renderToday();
 });
 document.getElementById("nextDayBtn").addEventListener("click", () => {
-  const [y,m,d] = currentDate.split("-").map(Number);
-  currentDate = formatDate(new Date(y, m - 1, d + 1));
+  const dt = parseDate(currentDate);
+  dt.setDate(dt.getDate() + 1);
+  currentDate = formatDate(dt);
   renderToday();
 });
 document.getElementById("todayJumpBtn").addEventListener("click", () => {
@@ -1443,10 +2240,10 @@ function renderDB() {
   const q = document.getElementById("dbSearchInput").value.trim().toLowerCase();
   const statusFilter = document.getElementById("dbStatusFilter").value;
 
-  // Update category counts
   const counts = { all: 0, vitamin: 0, mineral: 0, bacteria: 0, functional: 0 };
   state.supplements.forEach(s => {
-    if (statusFilter !== "all" && s.status !== statusFilter) return;
+    if (statusFilter === "low_stock" && !calcStockInfo(s).isLow) return;
+    if ((statusFilter === "active" || statusFilter === "reference") && s.status !== statusFilter) return;
     counts.all++;
     if (counts[s.category] !== undefined) counts[s.category]++;
   });
@@ -1456,7 +2253,8 @@ function renderDB() {
   });
 
   const filtered = state.supplements.filter(s => {
-    if (statusFilter !== "all" && s.status !== statusFilter) return false;
+    if (statusFilter === "low_stock" && !calcStockInfo(s).isLow) return false;
+    if ((statusFilter === "active" || statusFilter === "reference") && s.status !== statusFilter) return false;
     if (currentCatFilter !== "all" && s.category !== currentCatFilter) return false;
     if (!q) return true;
     const hay = [s.nameJa, s.nameZh, s.nameEn, s.form, s.description, s.shop, s.shopDetail, s.storage].join(" ").toLowerCase();
@@ -1471,12 +2269,14 @@ function renderDB() {
 
   grid.innerHTML = filtered.map(s => {
     const cost = calcSuppCost(s);
+    const st = calcStockInfo(s);
     const isCold = s.storage && s.storage.includes("冷蔵");
     const costText = cost
-      ? `日額 ${formatMoney(cost.dailyBase, state.settings.baseCurrency)} / ${cost.days}日分`
+      ? `日額 ${formatMoney(cost.dailyBase, state.settings.baseCurrency)}`
       : (s.price ? `${formatMoney(parseFloat(s.price), s.currency || 'JPY')}` : "価格未設定");
+    const barClass = st.daysLeft <= 5 ? "danger" : (st.isLow ? "warn" : "");
 
-    return `<div class="db-card" onclick="openSuppModal('${s.id}')">
+    return `<div class="db-card ${st.isLow ? 'stock-low' : ''}" onclick="openSuppModal('${s.id}')">
       <div class="db-card-head">
         <div class="db-name-ja">${escapeHtml(s.nameJa)}</div>
         <span class="badge b-${s.category}">${CAT_LABELS[s.category] || s.category}</span>
@@ -1490,6 +2290,12 @@ function renderDB() {
         <span class="badge ${s.status === 'active' ? 'b-active' : 'b-muted'}">${s.status === 'active' ? '常用中' : '参照/検討'}</span>
         ${isCold ? `<span class="badge b-cold">❄️ 冷蔵</span>` : ''}
         ${s.shop ? `<span class="badge b-muted">🛒 ${escapeHtml(s.shop)}</span>` : ''}
+        ${st.isLow ? `<span class="badge b-warn">⚠️ 残${st.daysLeft}日</span>` : ''}
+      </div>
+      <div class="stock-bar-wrap">
+        <span style="min-width:72px;color:var(--text-sub);">残 ${Math.round(st.rem*10)/10}/${st.total}${escapeHtml(s.unit)}</span>
+        <div class="stock-bar-bg"><div class="stock-bar-fill ${barClass}" style="width:${st.pct}%"></div></div>
+        <span style="font-weight:700;color:${st.isLow ? 'var(--danger)' : 'var(--text-sub)'};">${st.daysLeft < 999 ? st.daysLeft + '日' : '-'}</span>
       </div>
       <div class="db-meta-row">
         <span>${s.purchaseDate ? '購入: ' + s.purchaseDate : '購入日未記録'}</span>
@@ -1509,54 +2315,233 @@ document.querySelectorAll("#dbCatChips .chip").forEach(c => {
   });
 });
 
-// --- TAB 3: SYNERGY & ANALYTICS ---
+// --- TAB 3: ANALYTICS & SYNERGY ---
+function renderHeatmapAndTrend() {
+  const today = new Date();
+  today.setHours(0,0,0,0);
+
+  // Align start to Sunday 11 weeks ago (total 84 days = 12 weeks)
+  const endDow = today.getDay();
+  const totalDays = 77 + (endDow + 1);
+  const startDt = new Date(today);
+  startDt.setDate(today.getDate() - (totalDays - 1));
+
+  const cells = [];
+  let sum30 = 0, cnt30 = 0;
+  let streak = 0;
+
+  // Calculate streak backwards from today
+  for (let i = 0; i < 90; i++) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const ds = formatDate(d);
+    const adh = getDayAdherence(ds);
+    if (adh.pct >= 50) {
+      streak++;
+    } else if (i === 0) {
+      // Allow today not finished yet
+      continue;
+    } else {
+      break;
+    }
+  }
+
+  for (let i = 0; i < totalDays; i++) {
+    const d = new Date(startDt);
+    d.setDate(startDt.getDate() + i);
+    const ds = formatDate(d);
+    const adh = getDayAdherence(ds);
+
+    const diffFromToday = Math.round((today - d) / 86400000);
+    if (diffFromToday < 30 && adh.hasLog) {
+      sum30 += adh.pct;
+      cnt30++;
+    }
+
+    let lv = "";
+    if (adh.pct >= 90) lv = "lv4";
+    else if (adh.pct >= 65) lv = "lv3";
+    else if (adh.pct >= 35) lv = "lv2";
+    else if (adh.pct > 0) lv = "lv1";
+
+    const sel = ds === selectedHeatmapDate ? "selected" : "";
+    cells.push(`<div class="hm-cell ${lv} ${sel}" title="${ds}: ${adh.pct}% (${adh.done}/${adh.total})" onclick="selectHeatmapDay('${ds}')"></div>`);
+  }
+
+  document.getElementById("adherenceHeatmap").innerHTML = cells.join("");
+  const avg30 = cnt30 > 0 ? Math.round(sum30 / cnt30) : 0;
+  document.getElementById("heatmapStatsText").innerHTML = `連続記録(50%以上): <strong>${streak}日</strong> ｜ 直近30日記録平均: <strong>${avg30}%</strong>（記録日数 ${cnt30}日）`;
+
+  renderHeatmapDetail(selectedHeatmapDate);
+  renderConditionTrendChart(today);
+}
+
+function selectHeatmapDay(ds) {
+  selectedHeatmapDate = ds;
+  renderHeatmapAndTrend();
+}
+
+function jumpToDate(ds) {
+  currentDate = ds;
+  switchTab("today");
+}
+
+function renderHeatmapDetail(ds) {
+  const adh = getDayAdherence(ds);
+  const log = state.logs[ds];
+  const cond = (log && log.cond) ? log.cond : { sleep: 0, gut: 0, focus: 0 };
+  const stars = (n) => n ? "★".repeat(n) + "☆".repeat(5 - n) : "未記録";
+  document.getElementById("heatmapDetailBox").innerHTML = `
+    <div class="hm-detail-box">
+      <div>
+        <strong>${formatDateJa(ds)}</strong>
+        <span class="badge ${adh.pct >= 80 ? 'b-active' : 'b-muted'}" style="margin-left:6px;">達成率 ${adh.pct}% (${adh.done}/${adh.total})</span>
+        <div style="margin-top:4px;color:var(--text-sub);font-size:12px;">
+          睡眠: ${stars(cond.sleep)} ｜ 腸内: ${stars(cond.gut)} ｜ 活力: ${stars(cond.focus)}
+        </div>
+        ${log && log.memo ? `<div style="margin-top:3px;font-size:12px;color:var(--text);">📝 ${escapeHtml(log.memo)}</div>` : ''}
+      </div>
+      <button class="btn btn-xs btn-primary" onclick="jumpToDate('${ds}')">この日の記録を開く →</button>
+    </div>
+  `;
+}
+
+function renderConditionTrendChart(today) {
+  const days = [];
+  for (let i = 13; i >= 0; i--) {
+    const d = new Date(today);
+    d.setDate(today.getDate() - i);
+    const ds = formatDate(d);
+    const log = state.logs[ds];
+    days.push({
+      label: `${d.getMonth()+1}/${d.getDate()}`,
+      sleep: (log && log.cond && log.cond.sleep) || 0,
+      gut: (log && log.cond && log.cond.gut) || 0,
+      focus: (log && log.cond && log.cond.focus) || 0
+    });
+  }
+
+  const hasData = days.some(x => x.sleep || x.gut || x.focus);
+  const wrap = document.getElementById("conditionTrendChart");
+  if (!hasData) {
+    wrap.innerHTML = `<div style="padding:18px;text-align:center;font-size:12.5px;color:var(--text-muted);background:var(--surface-alt);border-radius:10px;">まだ体感スコアの記録がありません。「📅 今日」タブの下部から★を記録すると推移グラフが表示されます。</div>`;
+    return;
+  }
+
+  const W = 580, H = 145, padL = 26, padR = 14, padT = 12, padB = 24;
+  const innerW = W - padL - padR;
+  const innerH = H - padT - padB;
+  const xPos = (idx) => padL + (idx / (days.length - 1)) * innerW;
+  const yPos = (val) => padT + innerH - ((val - 1) / 4) * innerH;
+
+  const makeLine = (key, color) => {
+    let segs = "";
+    let dots = "";
+    let prev = null;
+    days.forEach((d, idx) => {
+      const v = d[key];
+      if (v > 0) {
+        const cx = xPos(idx), cy = yPos(v);
+        if (prev) segs += `<line x1="${prev.x}" y1="${prev.y}" x2="${cx}" y2="${cy}" stroke="${color}" stroke-width="2.2" stroke-linecap="round"/>`;
+        dots += `<circle cx="${cx}" cy="${cy}" r="3.6" fill="${color}" stroke="#fff" stroke-width="1.2"><title>${d.label}: ★${v}</title></circle>`;
+        prev = { x: cx, y: cy };
+      } else {
+        prev = null;
+      }
+    });
+    return segs + dots;
+  };
+
+  let gridLines = "";
+  for (let v = 1; v <= 5; v++) {
+    const y = yPos(v);
+    gridLines += `<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="#e2e8e6" stroke-dasharray="3,3"/>`;
+    gridLines += `<text x="${padL - 8}" y="${y + 4}" font-size="10" fill="#8a9994" text-anchor="end">${v}</text>`;
+  }
+  let xLabels = "";
+  days.forEach((d, idx) => {
+    if (idx % 2 === 0 || idx === days.length - 1) {
+      xLabels += `<text x="${xPos(idx)}" y="${H - 6}" font-size="10" fill="#8a9994" text-anchor="middle">${d.label}</text>`;
+    }
+  });
+
+  wrap.innerHTML = `<svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:420px;height:auto;display:block;background:var(--surface-alt);border-radius:10px;">
+    ${gridLines}
+    ${xLabels}
+    ${makeLine("sleep", "#7c3aed")}
+    ${makeLine("gut", "#10b981")}
+    ${makeLine("focus", "#f59e0b")}
+  </svg>`;
+}
+
 function renderSynergy() {
-  // Cost summary
-  let activeCount = 0;
-  let pricedCount = 0;
-  let totalDailyJpy = 0;
+  let activeCount = 0, pricedCount = 0, lowCount = 0, totalDailyJpy = 0;
   state.supplements.forEach(s => {
     if (s.status === "active") {
       activeCount++;
+      if (calcStockInfo(s).isLow) lowCount++;
       const c = calcSuppCost(s);
-      if (c) {
-        pricedCount++;
-        totalDailyJpy += c.dailyJpy;
-      }
+      if (c) { pricedCount++; totalDailyJpy += c.dailyJpy; }
     }
   });
   const baseCur = state.settings.baseCurrency || "JPY";
   const dailyBase = fromJpy(totalDailyJpy, baseCur);
-  const monthlyBase = dailyBase * 30;
 
   document.getElementById("costSummaryGrid").innerHTML = `
-    <div class="stat-box"><div class="stat-label">登録アイテム総数</div><div class="stat-val">${state.supplements.length} 種</div></div>
-    <div class="stat-box"><div class="stat-label">常用・管理中</div><div class="stat-val">${activeCount} 種</div></div>
-    <div class="stat-box"><div class="stat-label">1日コスト合計（価格登録済 ${pricedCount}種）</div><div class="stat-val">${formatMoney(dailyBase, baseCur)}</div></div>
-    <div class="stat-box"><div class="stat-label">月間コスト目安（30日）</div><div class="stat-val">${formatMoney(monthlyBase, baseCur)}</div></div>
+    <div class="stat-box"><div class="stat-label">常用・管理中 / 総登録</div><div class="stat-val">${activeCount} / ${state.supplements.length}</div></div>
+    <div class="stat-box"><div class="stat-label">在庫少アラート</div><div class="stat-val" style="color:${lowCount > 0 ? 'var(--danger)' : 'var(--primary)'};">${lowCount} 件</div></div>
+    <div class="stat-box"><div class="stat-label">1日コスト（価格登録 ${pricedCount}種）</div><div class="stat-val">${formatMoney(dailyBase, baseCur)}</div></div>
+    <div class="stat-box"><div class="stat-label">月間コスト目安（30日）</div><div class="stat-val">${formatMoney(dailyBase * 30, baseCur)}</div></div>
   `;
 
-  // Auto diagnosis of current schedule
+  renderHeatmapAndTrend();
+  renderNutrientGauges();
+
+  document.getElementById("toggleAutoDeduct").checked = !!state.settings.autoDeductStock;
+  const invItems = state.supplements
+    .filter(s => s.status === "active")
+    .map(s => ({ s, st: calcStockInfo(s) }))
+    .sort((a, b) => a.st.daysLeft - b.st.daysLeft);
+
+  document.getElementById("inventoryList").innerHTML = invItems.map(({ s, st }) => {
+    const badge = st.isOut
+      ? `<span class="badge b-danger">在庫切れ</span>`
+      : (st.isLow ? `<span class="badge b-warn">残${st.daysLeft}日（${st.runoutDateStr}頃）</span>` : `<span class="badge b-active">残${st.daysLeft < 999 ? st.daysLeft + '日' : '-'}</span>`);
+    const urlBtn = (s.url && s.url.startsWith("http"))
+      ? `<a href="${escapeHtml(s.url)}" target="_blank" class="btn btn-xs">🛒 再発注↗</a>`
+      : '';
+    return `<div class="inv-row">
+      <div style="flex:1;min-width:190px;">
+        <div style="font-weight:700;font-size:13.5px;">${escapeHtml(s.nameJa)} ${badge}</div>
+        <div style="font-size:11.5px;color:var(--text-sub);">残量: <strong>${Math.round(st.rem*10)/10}</strong> / ${st.total}${escapeHtml(s.unit)} ｜ 消費ペース: 約${st.daily.toFixed(1)}${escapeHtml(s.unit)}/日 ｜ ${escapeHtml(s.shop || '-')}</div>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center;">
+        ${urlBtn}
+        <button class="btn btn-xs btn-primary" onclick="quickRefill('${s.id}')">＋1容器補充</button>
+        <button class="btn btn-xs" onclick="openSuppModal('${s.id}')">編集</button>
+      </div>
+    </div>`;
+  }).join("");
+
   const diag = [];
   SLOTS.forEach(slot => {
     const items = state.schedule.filter(i => i.slot === slot.id);
     const alerts = getSlotAlerts(slot.id, items);
     alerts.forEach(a => {
-      diag.push(`<div style="padding:6px 10px;border-radius:8px;margin-bottom:6px;background:${a.level==='danger'?'var(--danger-light)':'var(--warn-light)'};color:${a.level==='danger'?'#991b1b':'#92400e'};"><strong>[${slot.label}]</strong> ${escapeHtml(a.text)}</div>`);
+      const bg = a.level === 'danger' ? 'var(--danger-light)' : (a.level === 'info' ? 'var(--accent-light)' : 'var(--warn-light)');
+      const col = a.level === 'danger' ? '#991b1b' : (a.level === 'info' ? '#075985' : '#92400e');
+      diag.push(`<div style="padding:6px 10px;border-radius:8px;margin-bottom:6px;background:${bg};color:${col};"><strong>[${slot.label}]</strong> ${escapeHtml(a.text)}</div>`);
     });
   });
 
-  // Check active synergies in schedule
   const allScheduledIds = new Set(state.schedule.map(i => i.suppId));
   let matchedSyn = 0;
   SYNERGIES.forEach(syn => {
-    const hit = syn.ids.filter(id => allScheduledIds.has(id));
-    if (hit.length >= 2) matchedSyn++;
+    if (syn.ids.filter(id => allScheduledIds.has(id)).length >= 2) matchedSyn++;
   });
   diag.unshift(`<div style="padding:7px 10px;border-radius:8px;margin-bottom:8px;background:var(--success-light);color:#166534;">✅ 現在のスケジュールでは <strong>${matchedSyn} / ${SYNERGIES.length}</strong> 件の主要相乗効果（シナジー）が有効活用されています。</div>`);
   document.getElementById("autoCheckResults").innerHTML = diag.join("");
 
-  // Synergy cards
   document.getElementById("synergyGrid").innerHTML = SYNERGIES.map(syn => {
     const hit = syn.ids.filter(id => allScheduledIds.has(id)).length;
     return `<div class="syn-card">
@@ -1570,7 +2555,6 @@ function renderSynergy() {
     </div>`;
   }).join("");
 
-  // Antagonism cards
   document.getElementById("antagonismGrid").innerHTML = ANTAGONISMS.map(ant => `
     <div class="syn-card warn">
       <span class="badge ${ant.severity === 'high' ? 'b-danger' : 'b-warn'}">${ant.severity === 'high' ? '重要注意' : 'タイミング注意'}</span>
@@ -1581,7 +2565,406 @@ function renderSynergy() {
   `).join("");
 }
 
+function renderNutrientGauges() {
+  document.querySelectorAll("#gaugeScopePills .mode-pill").forEach(b => {
+    b.classList.toggle("active", b.dataset.scope === currentGaugeScope);
+  });
+  const { totals, sources } = computeNutrientsForDate(currentDate, currentGaugeScope);
+
+  let weeklyZn = 0, weeklyCu = 0;
+  state.schedule.forEach(it => {
+    const s = getSupp(it.suppId);
+    if (!s || !s.nutrients) return;
+    const days = Array.isArray(it.daysOfWeek) ? it.daysOfWeek.length : 7;
+    const mult = (parseFloat(it.doseNum) || 0) * days;
+    if (s.nutrients.zinc) weeklyZn += s.nutrients.zinc * mult;
+    if (s.nutrients.copper) weeklyCu += s.nutrients.copper * mult;
+  });
+  const avgZn = weeklyZn / 7;
+  const avgCu = weeklyCu / 7;
+  const ratioBox = document.getElementById("zincCopperRatioBox");
+  if (avgZn > 0) {
+    const ratio = avgCu > 0 ? (avgZn / avgCu) : Infinity;
+    const isWarn = ratio > 20 || ratio < 5;
+    ratioBox.innerHTML = `<div class="ratio-bar ${isWarn ? 'warn' : ''}">
+      <span>⚖️ <strong>亜鉛：銅 週平均バランス</strong>（理想 10〜15：1）</span>
+      <span>亜鉛 <strong>${avgZn.toFixed(1)}mg</strong> : 銅 <strong>${avgCu.toFixed(2)}mg</strong> → <strong>${avgCu > 0 ? ratio.toFixed(1) + ' : 1' : '銅未設定'}</strong> ${isWarn ? '⚠️ 要調整' : '✅ 良好'}</span>
+    </div>`;
+  } else {
+    ratioBox.innerHTML = "";
+  }
+
+  const grid = document.getElementById("nutrientGaugeGrid");
+  grid.innerHTML = NUTRIENT_DEFS.map(n => {
+    const val = +(totals[n.key] || 0).toFixed(1);
+    const maxScale = n.ul ? n.ul * 1.2 : Math.max(n.target * 1.5, val * 1.1, 1);
+    const fillPct = Math.min(100, (val / maxScale) * 100);
+    const rdaPos = Math.min(98, (n.rda / maxScale) * 100);
+    const ulPos = n.ul ? Math.min(98, (n.ul / maxScale) * 100) : null;
+
+    const isOver = n.ul && val > n.ul;
+    let fillClass = "ok";
+    let statusBadge = `<span class="badge b-active">適正</span>`;
+    if (val === 0) { fillClass = "low"; statusBadge = `<span class="badge b-muted">未摂取</span>`; }
+    else if (isOver) { fillClass = "over"; statusBadge = `<span class="badge b-danger">UL超過</span>`; }
+    else if (val < n.rda) { fillClass = "low"; statusBadge = `<span class="badge b-muted">RDA未満</span>`; }
+    else if (n.ul && val >= n.ul * 0.85) { fillClass = "high"; statusBadge = `<span class="badge b-warn">上限付近</span>`; }
+
+    const srcList = sources[n.key].map(x => `${escapeHtml(x.name.split("（")[0])}(${Math.round(x.val*10)/10})`).join(" + ");
+
+    return `<div class="gauge-card ${isOver ? 'over-ul' : ''}">
+      <div class="gauge-head">
+        <span class="gauge-name">${n.label} ${statusBadge}</span>
+        <span class="gauge-val">${val.toLocaleString()} <small style="font-size:11px;font-weight:600;">${n.unit}</small></span>
+      </div>
+      <div class="gauge-track">
+        <div class="gauge-fill ${fillClass}" style="width:${fillPct}%"></div>
+        <div class="gauge-marker" style="left:${rdaPos}%" title="RDA(推奨量): ${n.rda}${n.unit}"></div>
+        ${ulPos !== null ? `<div class="gauge-marker ul-mark" style="left:${ulPos}%" title="UL(上限量): ${n.ul}${n.unit}"></div>` : ''}
+      </div>
+      <div class="gauge-meta">
+        <span>RDA: ${n.rda.toLocaleString()}${n.unit}</span>
+        <span>${n.ul ? 'UL(上限): ' + n.ul.toLocaleString() + n.unit : 'UL設定なし'}</span>
+      </div>
+      <div class="gauge-sources">${srcList ? '内訳: ' + srcList : n.note}</div>
+    </div>`;
+  }).join("");
+}
+
+document.querySelectorAll("#gaugeScopePills .mode-pill").forEach(btn => {
+  btn.addEventListener("click", () => {
+    currentGaugeScope = btn.dataset.scope;
+    renderNutrientGauges();
+  });
+});
+document.getElementById("toggleAutoDeduct").addEventListener("change", (e) => {
+  state.settings.autoDeductStock = e.target.checked;
+  saveState();
+  showToast(e.target.checked ? "チェック時の在庫自動減算をONにしました" : "在庫自動減算をOFFにしました");
+});
+
+// --- TAB 4: TRAVEL PACKING LIST (Phase 3) ---
+function computeTravelPlan() {
+  const startStr = state.travel.startDate || formatDate(new Date());
+  const days = Math.max(1, parseInt(state.travel.days) || 4);
+  const mode = state.travel.mode || "rest";
+  const buffer = Math.max(0, parseInt(state.travel.buffer) || 0);
+  const totalDays = days + buffer;
+  const startDt = parseDate(startStr);
+
+  const tally = {}; // suppId -> { supp, qty, slots: Set, occasions: number }
+  for (let i = 0; i < totalDays; i++) {
+    const d = new Date(startDt);
+    d.setDate(startDt.getDate() + i);
+    const dow = d.getDay();
+    state.schedule.forEach(it => {
+      if (!isVisibleInMode(it, mode)) return;
+      if (!isVisibleOnDow(it, dow)) return;
+      const s = getSupp(it.suppId);
+      if (!s) return;
+      if (!tally[s.id]) {
+        tally[s.id] = { supp: s, qty: 0, slots: new Set(), occasions: 0 };
+      }
+      tally[s.id].qty += (parseFloat(it.doseNum) || 1);
+      tally[s.id].occasions += 1;
+      const slotObj = SLOTS.find(x => x.id === it.slot);
+      if (slotObj) tally[s.id].slots.add(slotObj.label);
+    });
+  }
+
+  const cold = [], pills = [], powders = [];
+  Object.values(tally).forEach(entry => {
+    const s = entry.supp;
+    const isCold = s.storage && s.storage.includes("冷蔵");
+    const isPowder = ["g", "スクープ", "包/粒", "回分"].includes(s.unit) || (s.form && s.form.includes("粉"));
+    if (isCold) cold.push(entry);
+    else if (isPowder) powders.push(entry);
+    else pills.push(entry);
+  });
+
+  return { startStr, days, buffer, totalDays, mode, cold, pills, powders, allCount: cold.length + pills.length + powders.length };
+}
+
+function renderTravel() {
+  document.getElementById("travelStartDate").value = state.travel.startDate || formatDate(new Date());
+  document.getElementById("travelDays").value = state.travel.days || 4;
+  document.getElementById("travelMode").value = state.travel.mode || "rest";
+  document.getElementById("travelBuffer").value = state.travel.buffer !== undefined ? state.travel.buffer : 1;
+
+  const plan = computeTravelPlan();
+  const packedMap = state.travel.packed || {};
+  const allEntries = [...plan.cold, ...plan.pills, ...plan.powders];
+  const packedCount = allEntries.filter(e => packedMap[e.supp.id]).length;
+
+  document.getElementById("travelSummaryBanner").innerHTML = `
+    <div class="calc-banner" style="justify-content:space-between;align-items:center;">
+      <div>
+        <span>📅 ${plan.startStr}〜 <strong>${plan.days}日間</strong>${plan.buffer ? `（＋予備${plan.buffer}日＝計${plan.totalDays}日分）` : ''}</span>
+      </div>
+      <div>パッキング進捗: <strong>${packedCount} / ${plan.allCount} 完了</strong></div>
+    </div>
+  `;
+
+  const renderGroup = (title, hint, list, extraClass = "") => {
+    if (list.length === 0) return "";
+    return `<div class="travel-group ${extraClass}">
+      <div class="travel-group-head">
+        <span>${title}（${list.length}種）</span>
+        <span style="font-size:11px;font-weight:600;opacity:0.85;">${hint}</span>
+      </div>
+      ${list.map(e => {
+        const s = e.supp;
+        const isPacked = !!packedMap[s.id];
+        const qtyNum = Math.round(e.qty * 10) / 10;
+        const slotsStr = Array.from(e.slots).join("・");
+        return `<div class="pack-row ${isPacked ? 'packed' : ''}" onclick="togglePackItem('${s.id}')">
+          <div class="check-box">${isPacked ? '✓' : ''}</div>
+          <div style="flex:1;min-width:0;">
+            <div class="pack-name" style="font-weight:700;font-size:13.5px;">${escapeHtml(s.nameJa)}</div>
+            <div style="font-size:11.5px;color:var(--text-sub);">${slotsStr}（計${e.occasions}回）${s.storage ? ' ｜ ' + escapeHtml(s.storage) : ''}</div>
+          </div>
+          <div class="pack-qty">${qtyNum} ${escapeHtml(s.unit)}</div>
+        </div>`;
+      }).join("")}
+    </div>`;
+  };
+
+  document.getElementById("travelListContainer").innerHTML =
+    renderGroup("❄️ 要冷蔵・保冷対策品", "保冷ポーチ推奨／短期なら常温代替を検討", plan.cold, "cold") +
+    renderGroup("💊 ピルケース小分け（粒・カプセル・錠剤）", "時間帯別ピルケースへ仕分け", plan.pills) +
+    renderGroup("🥄 粉末・スティック・シェイカー系", "小分けチャック袋・ファンネル推奨", plan.powders);
+}
+
+function togglePackItem(suppId) {
+  if (!state.travel.packed) state.travel.packed = {};
+  state.travel.packed[suppId] = !state.travel.packed[suppId];
+  saveState();
+  renderTravel();
+}
+
+document.getElementById("generateTravelBtn").addEventListener("click", () => {
+  state.travel.startDate = document.getElementById("travelStartDate").value || formatDate(new Date());
+  state.travel.days = parseInt(document.getElementById("travelDays").value) || 4;
+  state.travel.mode = document.getElementById("travelMode").value;
+  state.travel.buffer = parseInt(document.getElementById("travelBuffer").value) || 0;
+  saveState();
+  renderTravel();
+  showToast("小分けリストを更新しました");
+});
+
+document.getElementById("clearPackChecksBtn").addEventListener("click", () => {
+  state.travel.packed = {};
+  saveState();
+  renderTravel();
+  showToast("パッキングチェックをリセットしました");
+});
+
+document.getElementById("copyTravelListBtn").addEventListener("click", () => {
+  const plan = computeTravelPlan();
+  const fmt = (title, list) => {
+    if (!list.length) return "";
+    return `\n【${title}】\n` + list.map(e => `・[ ] ${e.supp.nameJa}: ${Math.round(e.qty*10)/10}${e.supp.unit} (${Array.from(e.slots).join("/")})`).join("\n");
+  };
+  const text = `🧳 NutriFlow 出張小分けリスト (${plan.startStr}〜 ${plan.days}日＋予備${plan.buffer}日)` +
+    fmt("要冷蔵・保冷対策品", plan.cold) +
+    fmt("ピルケース小分け", plan.pills) +
+    fmt("粉末・スティック系", plan.powders);
+  navigator.clipboard.writeText(text).then(() => showToast("リストをクリップボードにコピーしました！")).catch(() => {
+    prompt("以下をコピーしてください：", text);
+  });
+});
+
+// --- TAB 5: GOOGLE DRIVE SYNC (Phase 3) ---
+function updateDriveUI() {
+  const pill = document.getElementById("headerSyncPill");
+  const badge = document.getElementById("driveStatusBadge");
+  const upBtn = document.getElementById("driveUploadBtn");
+  const downBtn = document.getElementById("driveDownloadBtn");
+  const lastLabel = document.getElementById("driveLastSyncLabel");
+
+  if (gDriveAccessToken) {
+    pill.textContent = "☁️ 接続中";
+    pill.classList.add("connected");
+    if (badge) { badge.textContent = "Google接続中"; badge.className = "badge b-bacteria"; }
+    if (upBtn) upBtn.disabled = false;
+    if (downBtn) downBtn.disabled = false;
+  } else {
+    pill.textContent = state.settings.driveClientId ? "☁️ 待機" : "☁️ 未接続";
+    pill.classList.remove("connected");
+    if (badge) { badge.textContent = state.settings.driveClientId ? "接続待機中" : "未設定"; badge.className = "badge b-muted"; }
+    if (upBtn) upBtn.disabled = true;
+    if (downBtn) downBtn.disabled = true;
+  }
+  if (lastLabel) {
+    lastLabel.textContent = state.settings.lastDriveSync ? `最終同期: ${state.settings.lastDriveSync}` : "最終同期: まだ同期していません";
+  }
+}
+
+document.getElementById("saveDriveConfigBtn").addEventListener("click", () => {
+  state.settings.driveClientId = document.getElementById("settingDriveClientId").value.trim();
+  state.settings.driveFolderName = document.getElementById("settingDriveFolder").value.trim() || "NutriFlow_Sync";
+  saveState();
+  updateDriveUI();
+  showToast("Googleドライブ同期設定を保存しました");
+});
+
+document.getElementById("driveConnectBtn").addEventListener("click", () => {
+  const clientId = document.getElementById("settingDriveClientId").value.trim();
+  if (!clientId) {
+    showToast("先にGoogle OAuthクライアントIDを入力・保存してください");
+    return;
+  }
+  state.settings.driveClientId = clientId;
+  state.settings.driveFolderName = document.getElementById("settingDriveFolder").value.trim() || "NutriFlow_Sync";
+  saveState();
+
+  if (location.protocol === "file:") {
+    alert("file:// 直開きではGoogle OAuth認証がブロックされます。GitHub Pages（https://）に配置してアクセスしてください。");
+    return;
+  }
+  if (!window.google || !google.accounts || !google.accounts.oauth2) {
+    alert("Google認証スクリプト（GIS）が読み込まれていません。ネットワーク／プロキシ接続を確認してページを再読み込みしてください。");
+    return;
+  }
+  try {
+    gDriveTokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
+      scope: "https://www.googleapis.com/auth/drive.file",
+      callback: (resp) => {
+        if (resp.error) {
+          showToast("Google認証に失敗しました: " + resp.error);
+          return;
+        }
+        gDriveAccessToken = resp.access_token;
+        updateDriveUI();
+        showToast("Googleドライブに接続しました！");
+      }
+    });
+    gDriveTokenClient.requestAccessToken({ prompt: "consent" });
+  } catch (e) {
+    alert("Google認証の初期化に失敗しました: " + e.message);
+  }
+});
+
+async function driveFetch(url, options = {}) {
+  const headers = Object.assign({ Authorization: `Bearer ${gDriveAccessToken}` }, options.headers || {});
+  const res = await fetch(url, { ...options, headers });
+  if (res.status === 401) {
+    gDriveAccessToken = null;
+    updateDriveUI();
+    throw new Error("認証トークンの有効期限が切れました。再度「Googleに接続」を押してください。");
+  }
+  if (!res.ok) {
+    const txt = await res.text();
+    throw new Error(`Drive APIエラー (${res.status}): ${txt.slice(0, 120)}`);
+  }
+  return res;
+}
+
+async function getOrCreateSyncFolder(folderName) {
+  const q = encodeURIComponent(`name='${folderName}' and mimeType='application/vnd.google-apps.folder' and trashed=false`);
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name)`);
+  const data = await res.json();
+  if (data.files && data.files.length > 0) return data.files[0].id;
+
+  const createRes = await driveFetch("https://www.googleapis.com/drive/v3/files", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name: folderName, mimeType: "application/vnd.google-apps.folder" })
+  });
+  const created = await createRes.json();
+  return created.id;
+}
+
+async function findSyncFile(folderId, fileName = "nutriflow_data.json") {
+  const q = encodeURIComponent(`name='${fileName}' and '${folderId}' in parents and trashed=false`);
+  const res = await driveFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&fields=files(id,name,modifiedTime)`);
+  const data = await res.json();
+  return (data.files && data.files.length > 0) ? data.files[0] : null;
+}
+
+document.getElementById("driveUploadBtn").addEventListener("click", async () => {
+  if (!gDriveAccessToken) return;
+  const btn = document.getElementById("driveUploadBtn");
+  btn.disabled = true;
+  try {
+    const folderName = state.settings.driveFolderName || "NutriFlow_Sync";
+    const folderId = await getOrCreateSyncFolder(folderName);
+    const existing = await findSyncFile(folderId);
+    const jsonStr = JSON.stringify(state, null, 2);
+
+    if (existing) {
+      await driveFetch(`https://www.googleapis.com/upload/drive/v3/files/${existing.id}?uploadType=media`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: jsonStr
+      });
+    } else {
+      const metadata = { name: "nutriflow_data.json", parents: [folderId], mimeType: "application/json" };
+      const boundary = "nutriflow_sync_boundary";
+      const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify(metadata)}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${jsonStr}\r\n--${boundary}--`;
+      await driveFetch("https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart", {
+        method: "POST",
+        headers: { "Content-Type": `multipart/related; boundary=${boundary}` },
+        body
+      });
+    }
+    state.settings.lastDriveSync = new Date().toLocaleString("ja-JP");
+    saveState();
+    updateDriveUI();
+    showToast(`Googleドライブ（${folderName}）へ保存しました！`);
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = !gDriveAccessToken;
+  }
+});
+
+document.getElementById("driveDownloadBtn").addEventListener("click", async () => {
+  if (!gDriveAccessToken) return;
+  const btn = document.getElementById("driveDownloadBtn");
+  btn.disabled = true;
+  try {
+    const folderName = state.settings.driveFolderName || "NutriFlow_Sync";
+    const folderId = await getOrCreateSyncFolder(folderName);
+    const existing = await findSyncFile(folderId);
+    if (!existing) {
+      showToast("Googleドライブ上に同期ファイルがまだありません");
+      return;
+    }
+    if (!confirm(`Googleドライブのバックアップ（更新: ${new Date(existing.modifiedTime).toLocaleString("ja-JP")}）で現在のデータを上書き復元しますか？`)) return;
+    const res = await driveFetch(`https://www.googleapis.com/drive/v3/files/${existing.id}?alt=media`);
+    const parsed = await res.json();
+    if (!parsed.supplements || !parsed.schedule) throw new Error("データ形式が不正です");
+    const keepClientId = state.settings.driveClientId;
+    const keepFolder = state.settings.driveFolderName;
+    state = migrateState(parsed);
+    if (!state.settings.driveClientId) state.settings.driveClientId = keepClientId;
+    if (!state.settings.driveFolderName) state.settings.driveFolderName = keepFolder;
+    state.settings.lastDriveSync = new Date().toLocaleString("ja-JP");
+    saveState();
+    renderToday();
+    renderDB();
+    renderSettings();
+    showToast("Googleドライブからデータを復元しました！");
+  } catch (e) {
+    alert(e.message);
+  } finally {
+    btn.disabled = !gDriveAccessToken;
+  }
+});
+
 // --- MODAL: SUPPLEMENT ---
+function buildNutrientInputs(nutrientsObj) {
+  const grid = document.getElementById("nutrientInputsGrid");
+  grid.innerHTML = NUTRIENT_DEFS.map(n => `
+    <div class="form-group" style="margin-bottom:4px;">
+      <label style="font-size:11px;">${n.label} (${n.unit})</label>
+      <input type="number" step="0.1" id="nut_${n.key}" value="${nutrientsObj && nutrientsObj[n.key] ? nutrientsObj[n.key] : ''}" placeholder="0" style="padding:6px 9px;font-size:13px;">
+    </div>
+  `).join("");
+}
+
 function openSuppModal(id) {
   const isNew = !id;
   const s = isNew ? {
@@ -1591,8 +2974,9 @@ function openSuppModal(id) {
     form: "", description: "", rda: "", storage: "常温・防湿", intakeRule: "",
     shop: "iHerb", shopDetail: "", url: "", purchaseDate: formatDate(new Date()),
     price: "", currency: state.settings.baseCurrency || "JPY",
-    totalServings: 60, dosePerTime: 1, timesPerDay: 1, unit: "粒",
-    purchaseHistory: []
+    totalServings: 60, stockRemaining: 60, reorderDays: state.settings.defaultReorderDays || 14,
+    dosePerTime: 1, timesPerDay: 1, unit: "粒",
+    nutrients: {}, purchaseHistory: []
   } : getSupp(id);
 
   document.getElementById("suppModalTitle").textContent = isNew ? "新規サプリメント登録" : "サプリメント詳細・編集";
@@ -1613,11 +2997,15 @@ function openSuppModal(id) {
   document.getElementById("fPrice").value = s.price || "";
   document.getElementById("fCurrency").value = s.currency || "JPY";
   document.getElementById("fTotalServings").value = s.totalServings || "";
+  document.getElementById("fStockRemaining").value = s.stockRemaining !== undefined ? s.stockRemaining : (s.totalServings || "");
+  document.getElementById("fReorderDays").value = s.reorderDays || state.settings.defaultReorderDays || 14;
   document.getElementById("fUnit").value = s.unit || "粒";
+  document.getElementById("fUnitLabel").textContent = s.unit || "粒";
   document.getElementById("fDosePerTime").value = s.dosePerTime || 1;
   document.getElementById("fTimesPerDay").value = s.timesPerDay || 1;
   document.getElementById("fUrl").value = s.url || "";
 
+  buildNutrientInputs(s.nutrients || {});
   currentHistoryDraft = JSON.parse(JSON.stringify(s.purchaseHistory || []));
   renderHistoryDraft();
   updateModalCostPreview();
@@ -1639,24 +3027,45 @@ function updateUrlLink() {
 }
 
 function updateModalCostPreview() {
+  const dpt = parseFloat(document.getElementById("fDosePerTime").value) || 0;
+  const tpd = parseFloat(document.getElementById("fTimesPerDay").value) || 0;
+  const rem = parseFloat(document.getElementById("fStockRemaining").value) || 0;
   const dummy = {
     price: document.getElementById("fPrice").value,
     currency: document.getElementById("fCurrency").value,
     totalServings: document.getElementById("fTotalServings").value,
-    dosePerTime: document.getElementById("fDosePerTime").value,
-    timesPerDay: document.getElementById("fTimesPerDay").value
+    dosePerTime: dpt, timesPerDay: tpd
   };
   const c = calcSuppCost(dummy);
   const cur = state.settings.baseCurrency || "JPY";
   document.getElementById("calcDailyCost").textContent = c ? formatMoney(c.dailyBase, cur) : "-";
   document.getElementById("calcMonthlyCost").textContent = c ? formatMoney(c.monthlyBase, cur) : "-";
-  document.getElementById("calcDaysLast").textContent = c ? `${c.days} 日` : "-";
+  const daily = dpt * tpd;
+  if (daily > 0) {
+    const daysRem = Math.floor(rem / daily);
+    const dt = new Date();
+    dt.setDate(dt.getDate() + daysRem);
+    document.getElementById("calcDaysRemain").textContent = `${daysRem} 日`;
+    document.getElementById("calcRunoutDate").textContent = `${dt.getMonth()+1}/${dt.getDate()}頃`;
+  } else {
+    document.getElementById("calcDaysRemain").textContent = "-";
+    document.getElementById("calcRunoutDate").textContent = "-";
+  }
+  document.getElementById("fUnitLabel").textContent = document.getElementById("fUnit").value || "粒";
 }
 
-["fPrice","fCurrency","fTotalServings","fDosePerTime","fTimesPerDay"].forEach(id => {
+["fPrice","fCurrency","fTotalServings","fStockRemaining","fDosePerTime","fTimesPerDay","fUnit"].forEach(id => {
   document.getElementById(id).addEventListener("input", updateModalCostPreview);
 });
 document.getElementById("fUrl").addEventListener("input", updateUrlLink);
+document.getElementById("refillOneBottleBtn").addEventListener("click", () => {
+  const total = parseFloat(document.getElementById("fTotalServings").value) || 60;
+  const cur = parseFloat(document.getElementById("fStockRemaining").value) || 0;
+  document.getElementById("fStockRemaining").value = +(cur + total).toFixed(2);
+  document.getElementById("fPurchaseDate").value = formatDate(new Date());
+  updateModalCostPreview();
+  showToast(`+${total} 補充しました（保存ボタンで確定）`);
+});
 
 function renderHistoryDraft() {
   const el = document.getElementById("purchaseHistoryList");
@@ -1686,9 +3095,7 @@ document.getElementById("addPurchaseHistoryBtn").addEventListener("click", () =>
   showToast("購入履歴に追加しました（保存ボタンで確定）");
 });
 
-function closeSuppModal() {
-  document.getElementById("suppModalBackdrop").classList.remove("open");
-}
+function closeSuppModal() { document.getElementById("suppModalBackdrop").classList.remove("open"); }
 document.getElementById("closeSuppModal").addEventListener("click", closeSuppModal);
 document.getElementById("cancelSuppBtn").addEventListener("click", closeSuppModal);
 document.getElementById("quickAddBtn").addEventListener("click", () => openSuppModal(null));
@@ -1698,6 +3105,13 @@ document.getElementById("saveSuppBtn").addEventListener("click", () => {
   const nameJa = document.getElementById("fNameJa").value.trim();
   if (!nameJa) { showToast("日本語名を入力してください"); return; }
   const editId = document.getElementById("editSuppId").value;
+
+  const nutrients = {};
+  NUTRIENT_DEFS.forEach(n => {
+    const val = parseFloat(document.getElementById(`nut_${n.key}`).value);
+    if (val > 0) nutrients[n.key] = val;
+  });
+
   const obj = {
     id: editId || ("supp_" + Date.now()),
     nameJa,
@@ -1716,10 +3130,13 @@ document.getElementById("saveSuppBtn").addEventListener("click", () => {
     price: parseFloat(document.getElementById("fPrice").value) || 0,
     currency: document.getElementById("fCurrency").value,
     totalServings: parseFloat(document.getElementById("fTotalServings").value) || 0,
+    stockRemaining: parseFloat(document.getElementById("fStockRemaining").value) || 0,
+    reorderDays: parseInt(document.getElementById("fReorderDays").value) || 14,
     unit: document.getElementById("fUnit").value.trim() || "粒",
     dosePerTime: parseFloat(document.getElementById("fDosePerTime").value) || 1,
     timesPerDay: parseFloat(document.getElementById("fTimesPerDay").value) || 1,
     url: document.getElementById("fUrl").value.trim(),
+    nutrients,
     purchaseHistory: currentHistoryDraft
   };
   if (editId) {
@@ -1732,6 +3149,7 @@ document.getElementById("saveSuppBtn").addEventListener("click", () => {
   closeSuppModal();
   renderDB();
   renderToday();
+  if (document.getElementById("tab-synergy").classList.contains("active")) renderSynergy();
   showToast("保存しました");
 });
 
@@ -1749,6 +3167,22 @@ document.getElementById("deleteSuppBtn").addEventListener("click", () => {
 });
 
 // --- MODAL: SCHEDULE ---
+function renderDowPicker() {
+  const el = document.getElementById("schDowPicker");
+  el.innerHTML = DOW_LABELS.map((lbl, idx) => `
+    <button type="button" class="dow-btn ${currentDowDraft.includes(idx) ? 'active' : ''}" onclick="toggleDow(${idx})">${lbl}</button>
+  `).join("");
+}
+function toggleDow(idx) {
+  if (currentDowDraft.includes(idx)) {
+    if (currentDowDraft.length > 1) currentDowDraft = currentDowDraft.filter(x => x !== idx);
+  } else {
+    currentDowDraft.push(idx);
+    currentDowDraft.sort();
+  }
+  renderDowPicker();
+}
+
 function openScheduleModal(schId, defaultSlot) {
   const select = document.getElementById("schSuppId");
   select.innerHTML = state.supplements.map(s => `<option value="${s.id}">${escapeHtml(s.nameJa)} (${escapeHtml(s.nameZh || s.nameEn || '')})</option>`).join("");
@@ -1759,7 +3193,9 @@ function openScheduleModal(schId, defaultSlot) {
     subSlot: "pre",
     suppId: state.supplements[0] ? state.supplements[0].id : "",
     doseText: "1粒",
+    doseNum: 1,
     mode: defaultSlot === "workout" ? "workout" : "all",
+    daysOfWeek: [0,1,2,3,4,5,6],
     note: ""
   } : state.schedule.find(x => x.id === schId);
 
@@ -1769,19 +3205,28 @@ function openScheduleModal(schId, defaultSlot) {
   document.getElementById("schSubSlot").value = item.subSlot || "pre";
   document.getElementById("schSuppId").value = item.suppId;
   document.getElementById("schDoseText").value = item.doseText || "";
+  document.getElementById("schDoseNum").value = item.doseNum !== undefined ? item.doseNum : 1;
   document.getElementById("schMode").value = item.mode || "all";
   document.getElementById("schNote").value = item.note || "";
+  currentDowDraft = Array.isArray(item.daysOfWeek) ? [...item.daysOfWeek] : [0,1,2,3,4,5,6];
+  renderDowPicker();
+
   document.getElementById("schSubSlotGroup").style.display = item.slot === "workout" ? "block" : "none";
   document.getElementById("deleteSchBtn").style.display = isNew ? "none" : "inline-flex";
   document.getElementById("schModalBackdrop").classList.add("open");
 }
 
+document.getElementById("schSuppId").addEventListener("change", (e) => {
+  const s = getSupp(e.target.value);
+  if (s && !document.getElementById("editSchId").value) {
+    document.getElementById("schDoseNum").value = s.dosePerTime || 1;
+    document.getElementById("schDoseText").value = `${s.dosePerTime || 1}${s.unit || '粒'}`;
+  }
+});
 document.getElementById("schSlot").addEventListener("change", (e) => {
   document.getElementById("schSubSlotGroup").style.display = e.target.value === "workout" ? "block" : "none";
 });
-function closeSchModal() {
-  document.getElementById("schModalBackdrop").classList.remove("open");
-}
+function closeSchModal() { document.getElementById("schModalBackdrop").classList.remove("open"); }
 document.getElementById("closeSchModal").addEventListener("click", closeSchModal);
 document.getElementById("cancelSchBtn").addEventListener("click", closeSchModal);
 document.getElementById("openScheduleMgrBtn").addEventListener("click", () => openScheduleModal(null, "wake"));
@@ -1795,7 +3240,9 @@ document.getElementById("saveSchBtn").addEventListener("click", () => {
     subSlot: slot === "workout" ? document.getElementById("schSubSlot").value : "",
     suppId: document.getElementById("schSuppId").value,
     doseText: document.getElementById("schDoseText").value.trim(),
+    doseNum: parseFloat(document.getElementById("schDoseNum").value) || 1,
     mode: document.getElementById("schMode").value,
+    daysOfWeek: [...currentDowDraft],
     note: document.getElementById("schNote").value.trim()
   };
   if (editId) {
@@ -1820,26 +3267,31 @@ document.getElementById("deleteSchBtn").addEventListener("click", () => {
   showToast("スケジュールから削除しました");
 });
 
-// --- TAB 4: SETTINGS ---
+// --- TAB 5: SETTINGS ---
 function renderSettings() {
   document.getElementById("settingBaseCurrency").value = state.settings.baseCurrency || "JPY";
   document.getElementById("settingCnyRate").value = state.settings.cnyToJpy || 21.5;
   document.getElementById("settingUsdRate").value = state.settings.usdToJpy || 155.0;
+  document.getElementById("settingReorderDays").value = state.settings.defaultReorderDays || 14;
+  document.getElementById("settingDriveClientId").value = state.settings.driveClientId || "";
+  document.getElementById("settingDriveFolder").value = state.settings.driveFolderName || "NutriFlow_Sync";
+  updateDriveUI();
   updateStorageInfo();
 }
 function updateStorageInfo() {
   const raw = localStorage.getItem(STORAGE_KEY) || "";
   const kb = (new Blob([raw]).size / 1024).toFixed(1);
   const el = document.getElementById("storageInfo");
-  if (el) el.textContent = `現在のローカル保存サイズ: ${kb} KB（ブラウザ内 LocalStorage に自動保存中）`;
+  if (el) el.textContent = `現在のローカル保存サイズ: ${kb} KB（LocalStorage 自動保存中 / Phase 1・2互換）`;
 }
 
 document.getElementById("saveSettingsBtn").addEventListener("click", () => {
   state.settings.baseCurrency = document.getElementById("settingBaseCurrency").value;
   state.settings.cnyToJpy = parseFloat(document.getElementById("settingCnyRate").value) || 21.5;
   state.settings.usdToJpy = parseFloat(document.getElementById("settingUsdRate").value) || 155.0;
+  state.settings.defaultReorderDays = parseInt(document.getElementById("settingReorderDays").value) || 14;
   saveState();
-  showToast("為替・通貨設定を保存しました");
+  showToast("設定を保存しました");
 });
 
 document.getElementById("exportJsonBtn").addEventListener("click", () => {
@@ -1847,7 +3299,7 @@ document.getElementById("exportJsonBtn").addEventListener("click", () => {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = `NutriFlow_backup_${formatDate(new Date())}.json`;
+  a.download = `NutriFlow_v3_backup_${formatDate(new Date())}.json`;
   a.click();
   URL.revokeObjectURL(url);
   showToast("JSONバックアップを書き出しました");
@@ -1861,7 +3313,7 @@ document.getElementById("importJsonFile").addEventListener("change", (e) => {
     try {
       const parsed = JSON.parse(ev.target.result);
       if (!parsed.supplements || !parsed.schedule) throw new Error("Invalid format");
-      state = parsed;
+      state = migrateState(parsed);
       saveState();
       renderToday();
       renderDB();
@@ -1875,7 +3327,7 @@ document.getElementById("importJsonFile").addEventListener("change", (e) => {
 });
 
 document.getElementById("resetDataBtn").addEventListener("click", () => {
-  if (!confirm("初期マスターデータ（全40種・初期スケジュール）にリセットしますか？現在の変更は失われます。")) return;
+  if (!confirm("初期マスターデータ（全40種・Phase 3初期スケジュール）にリセットしますか？現在の変更は失われます。")) return;
   state = getDefaultState();
   saveState();
   renderToday();
@@ -1885,6 +3337,7 @@ document.getElementById("resetDataBtn").addEventListener("click", () => {
 
 // Initial Render
 renderToday();
+updateDriveUI();
 updateStorageInfo();
 </script>
 </body>
